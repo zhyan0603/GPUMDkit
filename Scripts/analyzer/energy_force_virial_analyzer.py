@@ -43,6 +43,11 @@ import numpy as np
 from ase.io import read
 import matplotlib.pyplot as plt
 
+plt.rcParams.update({
+    "font.family": "sans-serif",
+    "font.sans-serif": ["Arial", "DejaVu Sans", "Liberation Sans"],
+})
+
 def get_property(frame, name):
     """Return a frame property from frame.info, calculator, or force arrays, ignoring key case.
 

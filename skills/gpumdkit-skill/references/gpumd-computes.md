@@ -22,10 +22,21 @@ Use this self-contained reference to find a computation's signature, output, com
 | `compute_cohesive` | `compute_cohesive <scale_start> <scale_end> <direction>` | `cohesive.out` |
 | `compute_elastic` | `compute_elastic <strain_value>` | `elastic.out` |
 | `compute_phonon` | `compute_phonon <displacement>` | `D.out`, `omega2.out` |
+| `compute_cmass` *(post-5.9.1 dev)* | `compute_cmass <sample_interval> [group <group_method> <group>]` | `cmass.out` |
+| `compute_hessian` *(post-5.9.1 dev)* | `compute_hessian analytic [output <path>] [output_format dense\|sparse] [raw_output <path>] [metadata <path>] [structure_output <path>]` | `hessian.out` |
+| `compute_xrd` *(post-5.9.1 dev)* | `compute_xrd <interval> <wavelength> [two_theta <min> <max>] [lp <0\|1>] [group <method> <id>] [scale <sx> <sy> <sz> \| spacing <gx> <gy> <gz>]` | `xrd.out` |
+| `compute_sro` *(post-5.9.1 dev)* | `compute_sro <interval> <rc_1> [<rc_2> ...]` | `sro.out` |
 
 For `compute_cohesive`, direction values 0-6 mean x, y, z, xy, yz, zx, and xyz scaling; the number of points is `(scale_end-scale_start)*1000+1`. `compute_elastic` uses a dimensionless finite strain. Both must follow `potential`.
 
 `compute_phonon` requires `kpoints.in`; place `replicate` at the head of `run.in` when replication is needed, then load the potential before this immediate calculation. Displacement is in Angstrom. The current signature has no cutoff argument.
+
+Post-5.9.1 development additions (introduced after GPUMD 5.9.1, before 6.0; verify executable support before use):
+
+- `compute_cmass` uses per-atom masses and unwrapped Cartesian positions. It supports classical MD only (PIMD, RPMD, and TRPMD are rejected). Omit `group` for all atoms, or select one nonempty zero-based group. Place it before each `run` that should produce output. `cmass.out` appends one block per run with time (ps) and unwrapped center-of-mass x, y, z (Angstrom). Periodic-image tracking starts when first enabled, persists across consecutive classical runs in one process, and cannot recover earlier crossings; a new process from `restart.xyz` starts from saved coordinates and does not reassemble molecules split across boundaries. For a matching trajectory, use `dump_xyz` with `unwrapped_position_only`.
+- `compute_hessian` must follow `potential` and currently supports standard NEP on a single GPU; `hessian.out` is overwritten.
+- `compute_xrd` takes `<wavelength>` in Angstrom and requires an axis-aligned orthorhombic box; `xrd.out` is appended.
+- `compute_sro` accepts up to 16 strictly increasing shell cutoffs (`rc_1 < rc_2 < ...`) with box thickness greater than `2 * rc_max`; `sro.out` is appended.
 
 Common sampling rules:
 

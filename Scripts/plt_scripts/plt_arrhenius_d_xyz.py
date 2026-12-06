@@ -144,31 +144,36 @@ if len(raw_temps) > 0:
     Ea_z, intercept_z, slope_z, r_z = fit_arrhenius(temps, D_zs)
 
     # Prepare labels with activation energies
+    def _format_ea_label(name, ea):
+        return f'{name} ({ea:.3f} eV)' if ea is not None else f'{name} (N/A)'
+
     labels_with_ea = [
-        (f'Total ({Ea_all:.3f} eV)', D_alls, intercept_all, slope_all, COLORS['Total'], 'o'),
-        (f'X ({Ea_x:.3f} eV)', D_xs, intercept_x, slope_x, COLORS['X'], 's'),
-        (f'Y ({Ea_y:.3f} eV)', D_ys, intercept_y, slope_y, COLORS['Y'], '^'),
-        (f'Z ({Ea_z:.3f} eV)', D_zs, intercept_z, slope_z, COLORS['Z'], 'd')
+        (_format_ea_label('Total', Ea_all), D_alls, Ea_all, intercept_all, slope_all, r_all, COLORS['Total'], 'o'),
+        (_format_ea_label('X', Ea_x), D_xs, Ea_x, intercept_x, slope_x, r_x, COLORS['X'], 's'),
+        (_format_ea_label('Y', Ea_y), D_ys, Ea_y, intercept_y, slope_y, r_y, COLORS['Y'], '^'),
+        (_format_ea_label('Z', Ea_z), D_zs, Ea_z, intercept_z, slope_z, r_z, COLORS['Z'], 'd')
     ]
 
     # Print activation energies
-    print(f"Ea_all: {Ea_all:.3f} eV, R2 = {r_all ** 2:.4f}")
-    print(f"Ea_x: {Ea_x:.3f} eV, R2 = {r_x ** 2:.4f}")
-    print(f"Ea_y: {Ea_y:.3f} eV, R2 = {r_y ** 2:.4f}")
-    print(f"Ea_z: {Ea_z:.3f} eV, R2 = {r_z ** 2:.4f}")
+    for dir_label, ea_val, r_val in [('all', Ea_all, r_all), ('x', Ea_x, r_x), ('y', Ea_y, r_y), ('z', Ea_z, r_z)]:
+        if ea_val is not None:
+            print(f"Ea_{dir_label}: {ea_val:.3f} eV, R2 = {r_val ** 2:.4f}")
+        else:
+            print(f"Ea_{dir_label}: N/A (fewer than 2 positive points)")
 
     # Prepare data for plotting
     x_min, x_max = 1000/np.max(temps), 1000/np.min(temps)
     x_fit_range = np.linspace(x_min, x_max, 100)
 
     # Plot each direction
-    for label, D_data, intercept, slope, color, marker in labels_with_ea:
-        # Fitted line
-        y_fit_log10 = slope * x_fit_range + intercept
-        ax.plot(x_fit_range, y_fit_log10, '--', c=color, linewidth=1.2)
-        # Data points
-        ax.plot(1000/temps, np.log10(D_data), marker, label=label, 
-                c=color, markersize=7 if marker == 'o' else 6, markerfacecolor='none', markeredgewidth=1.3)
+    for label, D_data, ea_val, intercept, slope, _r_val, color, marker in labels_with_ea:
+        valid_mask = np.isfinite(D_data) & (D_data > 0)
+        if ea_val is not None:
+            y_fit_log10 = slope * x_fit_range + intercept
+            ax.plot(x_fit_range, y_fit_log10, '--', c=color, linewidth=1.2)
+        if np.any(valid_mask):
+            ax.plot(1000/temps[valid_mask], np.log10(D_data[valid_mask]), marker, label=label,
+                    c=color, markersize=7 if marker == 'o' else 6, markerfacecolor='none', markeredgewidth=1.3)
 
     # Generate temperature and diffusion coefficient arrays for export
     # Using total diffusion coefficient (D_all) for the export

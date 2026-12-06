@@ -116,12 +116,11 @@ Common types include `train`, `prediction` (alias: `test`), `thermo`, `msd`, `sd
 |---|---|---|
 | `-time` | `gpumdkit.sh -time <gpumd\|wpe\|nep\|gnep>` | Monitor GPUMD, WPE, NEP, or GNEP progress |
 | `-nep_modifier` | `gpumdkit.sh -nep_modifier [nep.txt] [nep.restart\|-] [nep.in\|-]` | Safely modify and export a NEP4 model package |
-| `-pynep` | `gpumdkit.sh -pynep` | Deprecated PyNEP FPS sampling |
 
 ### NEP model modifier
 
 `-nep_modifier` adjusts NEP4 model capacity, adds or removes species, and exports
-model packages. It requires `calorine >= 3.4`. Expansion, reduction, and adding
+model packages. It requires `calorine >= 4.0`. Expansion, reduction, and adding
 species also require a matching `nep.restart`; providing the source `nep.in`
 is recommended.
 
@@ -134,6 +133,8 @@ gpumdkit.sh -nep_modifier -h
 Use `-` in place of the restart path to omit it; species removal and retention
 remain available. Continue training with the `.in`, `.txt`, and `.restart`
 from the same exported package, then retrain and validate before production use.
+For models that retain their charge head, export preserves the source
+`flip_charge` setting, including when it is the second value of `charge_mode`.
 
 #### Required calorine citation
 

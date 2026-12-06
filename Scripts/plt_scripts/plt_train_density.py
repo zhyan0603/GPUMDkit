@@ -205,9 +205,9 @@ axs[0, 1].plot([xmin_energy, xmax_energy], [xmin_energy, xmax_energy], **REF_STY
 axs[0, 1].set_xlabel('DFT Energy (eV/atom)')
 axs[0, 1].set_ylabel('NEP Energy (eV/atom)')
 
-energy_rmse = calculate_rmse(energy_data[:, 1], energy_data[:, 0]) * 1000
-energy_mae = calculate_mae(energy_data[:, 1], energy_data[:, 0]) * 1000
-energy_r2 = calculate_r2(energy_data[:, 1], energy_data[:, 0])
+energy_rmse = calculate_rmse(energy_data[:, 0], energy_data[:, 1]) * 1000
+energy_mae = calculate_mae(energy_data[:, 0], energy_data[:, 1]) * 1000
+energy_r2 = calculate_r2(energy_data[:, 0], energy_data[:, 1])
 metrics_text(axs[0, 1], energy_r2, energy_mae, energy_rmse, 'meV/atom', 2)
 panel_label(axs[0, 1], '(b)')
 

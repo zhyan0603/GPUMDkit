@@ -64,8 +64,8 @@ window.GK_DATA = {
     " |                 SAMPLE STRUCTURE TOOLS               |",
     " +------------------------------------------------------+",
     " | 201) Sample structures from extxyz                   |",
-    " | 202) PyNEP sampling [deprecated]                     |",
-    " | 203) FPS sampling by NepTrain [preferred]            |",
+    " | 202) Extract frames by range                         |",
+    " | 203) FPS sampling by NepTrain                        |",
     " | 204) Perturb structure                               |",
     " | 205) Select max force deviation structs              |",
     " | 206) Split training and test sets                    |",
@@ -262,8 +262,7 @@ window.GK_DATA = {
   " | -min_dist     Min distance (no PBC)           | -min_dist_pbc      Min distance with PBC              |",
   " | -filter_dist  Filter by min_dist (no PBC)     | -filter_dist_pbc   Filter by min_dist (PBC)           |",
   " | -pda          Probability density analysis    | -filter_box        Filter by box-edge length          |",
-  " | -pynep        Deprecated PyNEP sampling       | -nep_modifier      Modify NEP model interactively     |",
-  " | -shift_energy Interactive energy shift        |                                                       |",
+  " | -shift_energy Interactive energy shift        | -nep_modifier      Modify NEP model interactively     |",
   " +-------------------------------------------------------------------------------------------------------+",
   " | Python option help: gpumdkit.sh -<option> -h    Plot list: gpumdkit.sh -plt -h                        |",
   " +-------------------------------------------------------------------------------------------------------+"
@@ -434,7 +433,6 @@ window.GK_DATA = {
   "-filter_dist_pbc": "Filter by min_dist (PBC)",
   "-pda": "Probability density analysis",
   "-filter_box": "Filter by box-edge length",
-  "-pynep": "Deprecated PyNEP sampling",
   "-nep_modifier": "Modify NEP model interactively",
   "-shift_energy": "Interactive energy shift"
  },

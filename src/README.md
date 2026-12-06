@@ -35,8 +35,7 @@ Contains functions for structure sampling (Interactive mode `option 2`).
 
 **Functions:**
 - `f201_sample_structures` - Sample structures using uniform or random methods
-- `f202_pynep_sample_structures` - Show the deprecated PyNEP compatibility guidance
-- `parallel_pynep_sample_structures` - Compatibility PyNEP sampling path used by `gpumdkit.sh -pynep`
+- `f202_frame_range` - Extract a contiguous range of frames by start and end fractions
 - `f203_neptrain_sample_structures` - Sample structures using farthest point sampling (powered by NepTrain)
 - `f204_perturb_structure` - Generate perturbed structures
 - `f205_select_max_force_deviation_structs` - Select structures with high force deviations

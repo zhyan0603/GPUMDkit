@@ -34,6 +34,7 @@ Key references under `skills/gpumdkit-skill/references/`:
 
 ## Rules
 
+- Before reviewing or auditing repository code, check whether a local `.agent/` directory exists and read its contents first so previously excluded items and confirmed maintainer decisions are not re-flagged.
 - Never invent consequential scientific or execution choices; ask the user.
 - Prioritize failures on supported inputs and silent scientific errors. Report external-version differences and user-side input or preprocessing issues, and ask the maintainer before adding compatibility or fallback behavior.
 - Simulations, training, DFT, scheduler jobs, destructive operations, and expensive runs require explicit authorization.

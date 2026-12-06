@@ -1187,18 +1187,22 @@ def check_session(token):
     return expiry is not None and now < expiry
 
 
-def execute_action(action, target_dir):
+def execute_action(action, target_dir, extra_args=None):
     """Run an allowlisted GPUMDkit command; return (payload, HTTP status)."""
     spec = RUN_ACTIONS[action]
     env = dict(os.environ)
     env["GPUMDkit_path"] = KIT_ROOT
     env["MPLBACKEND"] = "Agg"
-    argv = ["bash", GPUMDKIT_SH] + spec["argv"]
+    cmd_args = list(spec["argv"])
+    if action == "plt_sigma" and extra_args:
+        cmd_args = ["-plt", "sigma", extra_args[0], extra_args[1], "save"]
+    argv = ["bash", GPUMDKIT_SH] + cmd_args
     try:
         proc = subprocess.run(
             argv,
             cwd=target_dir,
             env=env,
+            stdin=subprocess.DEVNULL,
             capture_output=True,
             text=True,
             timeout=spec["timeout"],
@@ -1216,7 +1220,7 @@ def execute_action(action, target_dir):
     payload = {
         "ok": proc.returncode == 0,
         "returncode": proc.returncode,
-        "command": "gpumdkit.sh " + " ".join(spec["argv"]),
+        "command": "gpumdkit.sh " + " ".join(cmd_args),
         "output": output[:EXEC_OUTPUT_CHARS],
         "truncated": len(output) > EXEC_OUTPUT_CHARS,
         "image": image,
@@ -1807,11 +1811,32 @@ class KitHandler(BaseHTTPRequestHandler):
                     400,
                 )
                 return
+        extra_args = None
+        if action == "plt_sigma":
+            raw_args = body.get("args")
+            if not isinstance(raw_args, list) or len(raw_args) != 2 or not all(isinstance(x, str) for x in raw_args):
+                self._send_json(
+                    {"error": "plt_sigma requires element and charge (e.g. ['Li', '1'])"},
+                    400,
+                )
+                return
+            elem, chg = raw_args[0].strip(), raw_args[1].strip()
+            if not re.fullmatch(r"[A-Za-z]{1,3}", elem):
+                self._send_json({"error": f"invalid element symbol '{elem}'"}, 400)
+                return
+            try:
+                chg_val = float(chg)
+            except ValueError:
+                chg_val = 0.0
+            if not (chg_val != 0.0 and abs(chg_val) < 1e6):
+                self._send_json({"error": f"charge must be a non-zero number, got '{chg}'"}, 400)
+                return
+            extra_args = [elem, chg]
         if not EXEC_LOCK.acquire(blocking=False):
             self._send_json({"error": "another command is already running"}, 409)
             return
         try:
-            payload, status = execute_action(action, target)
+            payload, status = execute_action(action, target, extra_args=extra_args)
         finally:
             EXEC_LOCK.release()
         self._send_json(payload, status)

@@ -56,6 +56,10 @@ from ase.io import read
 from ase.mep import NEB
 from ase.optimize.fire import FIRE as QuasiNewton
 import matplotlib.pyplot as plt
+plt.rcParams.update({
+    "font.family": "sans-serif",
+    "font.sans-serif": ["Arial", "DejaVu Sans", "Liberation Sans"],
+})
 from ase.constraints import FixAtoms
 from ase.io import Trajectory, write
 

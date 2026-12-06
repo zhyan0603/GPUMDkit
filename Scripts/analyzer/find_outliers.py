@@ -163,6 +163,11 @@ for f in required_files:
 import matplotlib.pyplot as plt
 import numpy as np
 
+plt.rcParams.update({
+    "font.family": "sans-serif",
+    "font.sans-serif": ["Arial", "DejaVu Sans", "Liberation Sans"],
+})
+
 energy_train = np.loadtxt('energy_train.out', ndmin=2)
 force_train = np.loadtxt('force_train.out', ndmin=2)
 natoms_list, frames = parse_xyz('train.xyz')

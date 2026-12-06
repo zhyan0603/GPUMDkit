@@ -52,16 +52,17 @@ for frame in frames:
         if 'stress' in key.lower() or 'virial' in key.lower():
             del frame.info[key]
     
-    # Remove forces from frame.arrays
-    if 'forces' in frame.arrays:
-        del frame.arrays['forces']
+    # Remove forces from frame.arrays (both plural 'forces' and singular 'force')
+    for key in ('forces', 'force'):
+        if key in frame.arrays:
+            del frame.arrays[key]
     
     # Remove calculation results (including stress and forces) from frame.calc
     if hasattr(frame, 'calc') and frame.calc is not None:
         if hasattr(frame.calc, 'results'):
             # Remove stress and forces from calc.results
             for key in list(frame.calc.results.keys()):
-                if 'stress' in key.lower() or 'forces' in key.lower():
+                if 'stress' in key.lower() or 'force' in key.lower():
                     del frame.calc.results[key]
     
     # Ensure that the calculator for the frame is cleared

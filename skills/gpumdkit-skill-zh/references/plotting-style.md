@@ -64,6 +64,7 @@ GPUMDkit 图像是紧凑、面向论文的科学图。整体使用白色背景�
 ## 审查清单
 
 - 绘图匹配相邻 GPUMDkit 工作流，而非引入无关的全新“家族风格”。
+- 所有 Matplotlib 入口（含 `plt_scripts`、analyzer、calculator、sampling 及外部委派绘图脚本）都必须把 `Arial` 设为 `font.sans-serif` 的第一项（`["Arial", "DejaVu Sans", "Liberation Sans"]`），不允许按平台重排。
 - 颜色、标记、线条与透明度都对应明确记录的数据差异。
 - 标签包含物理量和单位；图例简洁且不遮挡数据。
 - 恒等线、零线、拟合和不确定性与观测数据可清楚区分。

@@ -2419,14 +2419,31 @@ function showOutput(text, truncated) {
   el("outTruncNote").classList.toggle("hidden", !truncated);
   openDrawer("output");
 }
+function promptActionArgs(rec) {
+  if (rec.action !== "plt_sigma") return [];
+  var msg = (typeof lang !== "undefined" && lang === "zh")
+    ? "请输入扩散离子元素和电荷（例如 Li 1 或 Na 1）："
+    : "Enter diffusing ion element and charge (e.g. Li 1 or Na 1):";
+  var answer = window.prompt(msg, "Li 1");
+  if (answer === null) return null;
+  var parts = answer.trim().split(/\s+/);
+  if (parts.length !== 2) {
+    toast(lang === "zh" ? "请输入元素和电荷，例如 Li 1" : "Expected <element> <charge>, e.g. Li 1");
+    return null;
+  }
+  return parts;
+}
+
 async function runAction(rec, btn) {
   if (running) return;
+  var extraArgs = promptActionArgs(rec);
+  if (extraArgs === null) return;
   var runDir = curPath;
   running = true;
   btn.disabled = true;
   btn.textContent = T("running");
   showOutput("$ " + rec.command + "\n\ndir: " + (runDir || "(root)") + "\n…", false);
-  var result = await executeAction(rec, runDir);
+  var result = await executeAction(rec, runDir, extraArgs);
   showOutput(result.text, result.truncated);
   if (result.record.status === "ok") toast(result.record.image ? result.record.image : "done");
   btn.disabled = false;
@@ -2435,7 +2452,7 @@ async function runAction(rec, btn) {
   loadScan(runDir, true);
 }
 
-async function executeAction(rec, runDir) {
+async function executeAction(rec, runDir, extraArgs) {
   var t0 = Date.now();
   var record = {
     cmd: rec.command, dir: runDir, start: new Date(), dur: null,
@@ -2443,10 +2460,12 @@ async function executeAction(rec, runDir) {
   };
   var text = "$ " + rec.command + "\n\ndir: " + (runDir || "(root)") + "\n\n";
   try {
+    var payload = {action: rec.action, path: runDir};
+    if (extraArgs && extraArgs.length) payload.args = extraArgs;
     var resp = await api("/api/run", {
       method: "POST",
       headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({action: rec.action, path: runDir})
+      body: JSON.stringify(payload)
     });
     var data = null;
     try { data = await resp.json(); } catch (e) {}

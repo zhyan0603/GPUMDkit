@@ -483,16 +483,11 @@ gpumdkit.sh -plt -h</code></pre><button class="copy-btn" data-copy-pre aria-labe
 <td><code>gpumdkit.sh -nep_modifier [nep.txt] [nep.restart\|-] [nep.in\|-]</code></td>
 <td>Safely modify and export a NEP4 model package</td>
 </tr>
-<tr>
-<td><code>-pynep</code></td>
-<td><code>gpumdkit.sh -pynep</code></td>
-<td>Deprecated PyNEP FPS sampling</td>
-</tr>
 </tbody>
 </table></div>
 <h3 id="nep-model-modifier">NEP model modifier</h3>
 <p><code>-nep_modifier</code> adjusts NEP4 model capacity, adds or removes species, and exports
-model packages. It requires <code>calorine &gt;= 3.4</code>. Expansion, reduction, and adding
+model packages. It requires <code>calorine &gt;= 4.0</code>. Expansion, reduction, and adding
 species also require a matching <code>nep.restart</code>; providing the source <code>nep.in</code>
 is recommended.</p>
 <div class="code"><div class="cap"><i></i><i></i><i></i><span>bash</span></div><pre><code>gpumdkit.sh -nep_modifier
@@ -500,7 +495,9 @@ gpumdkit.sh -nep_modifier models/nep.txt models/nep.restart models/nep.in
 gpumdkit.sh -nep_modifier -h</code></pre><button class="copy-btn" data-copy-pre aria-label="Copy"><svg class="cp"><use href="#i-copy"/></svg><svg class="ok"><use href="#i-check"/></svg></button></div>
 <p>Use <code>-</code> in place of the restart path to omit it; species removal and retention
 remain available. Continue training with the <code>.in</code>, <code>.txt</code>, and <code>.restart</code>
-from the same exported package, then retrain and validate before production use.</p>
+from the same exported package, then retrain and validate before production use.
+For models that retain their charge head, export preserves the source
+<code>flip_charge</code> setting, including when it is the second value of <code>charge_mode</code>.</p>
 <h4 id="required-calorine-citation">Required calorine citation</h4>
 <p>This GPUMDkit feature directly uses calorine's model modification
 implementation. Research that uses this feature should cite calorine as

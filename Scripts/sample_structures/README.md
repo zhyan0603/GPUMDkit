@@ -7,7 +7,7 @@
 
 Structure sampling is crucial for creating diverse configurations. These scripts provide:
 - **Uniform and random sampling**: Basic sampling methods
-- **FPS (Farthest Point Sampling)**: Maximizing structural diversity using PyNEP or NEPtrain
+- **FPS (Farthest Point Sampling)**: Maximizing structural diversity using NepTrain
 - **Structure perturbation**: Generating variations for training set augmentation
 - **maximum force deviations selection**: Identifying structures with maximum force deviations
 - **Training/test splitting**: Creating train and test extxyz files using uniform, random, or FPS selection
@@ -24,8 +24,8 @@ Run `gpumdkit.sh` and choose `2) Sample Structures`. The current submenu is:
  |                 SAMPLE STRUCTURE TOOLS               |
  +------------------------------------------------------+
  | 201) Sample structures from extxyz                   |
- | 202) PyNEP sampling [deprecated]                     |
- | 203) FPS sampling by NepTrain [preferred]            |
+ | 202) Extract frames by range                         |
+ | 203) FPS sampling by NepTrain                        |
  | 204) Perturb structure                               |
  | 205) Select max force deviation structs              |
  | 206) Split training and test sets                    |
@@ -41,8 +41,7 @@ Run `gpumdkit.sh` and choose `2) Sample Structures`. The current submenu is:
 
 ### frame_range.py
 
-Extracts a fractional frame range from an extxyz trajectory through the direct
-CLI entry:
+Extracts a fractional frame range from an extxyz trajectory via interactive menu `202` or the direct CLI entry:
 
 ```bash
 gpumdkit.sh -frame_range dump.xyz 0.2 0.5
@@ -87,31 +86,6 @@ The output file is `sampled_structures.xyz`. A frame is never written twice: if 
 
 
 
-### pynep_select_structs.py / parallel_pynep_select_structs.py
-
-PyNEP-based FPS sampling is kept for compatibility, but it is only executed through `gpumdkit.sh -pynep`. The interactive `202` entry only prints a notice and does not run PyNEP. The interactive sampling menu uses `203) FPS sampling by NepTrain` for descriptor-based FPS.
-
-#### Direct Usage
-
-```sh
-python pynep_select_structs.py <sampledata_file> <traindata_file> <nep_model_file>
-python parallel_pynep_select_structs.py <sampledata_file> <traindata_file> <nep_model_file> <threads>
-```
-
-#### GPUMDkit Entry
-
-```sh
-gpumdkit.sh -pynep
-```
-
-Then input:
-
-```sh
-dump.xyz train.xyz nep.txt 8
-```
-
-
-
 ### parallel_neptrain_select_structs.py
 
 Function 203 calls `parallel_neptrain_select_structs.py` to select diverse
@@ -137,7 +111,7 @@ python parallel_neptrain_select_structs.py dump.xyz train.xyz nep.txt 4
 #### Interactive Mode Example
 
 ```
-203) FPS sampling by NepTrain [preferred]
+203) FPS sampling by NepTrain
 Input <sample.xyz> <train.xyz> <nep_model> [threads]
 [threads]: descriptor threads, default value is 1
 Example: dump.xyz train.xyz nep.txt 4

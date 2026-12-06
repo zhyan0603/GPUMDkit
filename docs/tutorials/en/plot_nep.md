@@ -87,7 +87,7 @@ Generates density-based parity plots for NEP training results (energy, forces, s
 Stress is preferred when both tensor files exist. Useful for large datasets where
 scatter plots become unreadable.
 
-**Input Files:** `energy_train.out`, `force_train.out`, and either
+**Input Files:** `loss.out`, `energy_train.out`, `force_train.out`, and either
 `stress_train.out` (preferred) or `virial_train.out`
 
 ```bash

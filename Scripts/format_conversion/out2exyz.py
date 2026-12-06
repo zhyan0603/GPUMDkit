@@ -150,6 +150,10 @@ for file_path in tqdm(file_list):
     no_stress_num += missing_stress
     cnum += len(converted)
 
+if not atoms_list:
+    print(" Error: no valid converged configurations found; train.xyz was not written.")
+    sys.exit(1)
+
 write('train.xyz', atoms_list, format='extxyz')
 print(' The total number of configurations is: {} \n'.format(cnum))
 if no_stress_num:

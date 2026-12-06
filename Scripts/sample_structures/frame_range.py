@@ -42,15 +42,23 @@ if len(args) < 3 or args[0] in ("-h", "--help"):
     print("")
     sys.exit(0 if args and args[0] in ("-h", "--help") else 1)
 
-from ase.io import read, write
+input_file = args[0]
+try:
+    start_fraction = float(args[1])
+    end_fraction = float(args[2])
+except ValueError:
+    print(" Error: start_fraction and end_fraction must be numbers between 0.0 and 1.0.")
+    sys.exit(1)
 
-input_file = sys.argv[1]
-start_fraction = float(sys.argv[2])
-end_fraction = float(sys.argv[3])
+if not (0.0 <= start_fraction < end_fraction <= 1.0):
+    print(f" Error: invalid fraction range [{start_fraction}, {end_fraction}]; require 0.0 <= start < end <= 1.0.")
+    sys.exit(1)
 
 if not os.path.isfile(input_file):
     print(f" Error: file '{input_file}' does not exist.")
     sys.exit(1)
+
+from ase.io import read, write
 
 # Read the entire trajectory
 images = read(input_file, index=':')
@@ -62,6 +70,9 @@ end_idx = int(end_fraction * n_frames)
 
 # Extract subset
 subset_images = images[start_idx:end_idx]
+if not subset_images:
+    print(f" Error: no frames selected for fraction range {start_fraction} to {end_fraction} (total frames: {n_frames}).")
+    sys.exit(1)
 
 # Generate output filename
 # Build the name from the stem so that the input file is never overwritten,

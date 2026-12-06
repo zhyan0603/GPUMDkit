@@ -31,7 +31,7 @@ model against data representative of the intended application.
 
 ## Requirements
 
-- `calorine >= 3.4`
+- `calorine >= 4.0`
 - A NEP4 model in `nep.txt` format
 - A matching `nep.restart` for model expansion, reduction, or adding species
 - An optional source `nep.in` whose training-specific settings should be kept
@@ -39,7 +39,7 @@ model against data representative of the intended application.
 Install calorine with:
 
 ```bash
-pip install 'calorine>=3.4'
+pip install 'calorine>=4.0'
 ```
 
 ## Usage
@@ -109,9 +109,8 @@ Multiple changes can be selected and passed to one atomic `augment()` call:
 - add a charge output head.
 
 When the installed calorine exposes `charge_mode`, the user must select mode 1
-or 2 explicitly. The program shows calorine's documented SNES defaults and asks
-the user whether to accept them or enter `sigma_new`, `sigma_factor`, and
-`sigma_floor` manually.
+or 2 explicitly. Restart SNES search widths are initialized by calorine >= 4.0
+and can be adjusted via `set_restart_sigma()` when needed.
 
 Existing trained means (`mu`) are retained. New parameters start inactive or
 newly initialized according to calorine, while the associated SNES exploration
@@ -176,9 +175,6 @@ Input one or more choices, separated by spaces:
 Input target neuron count (current: 50):
 ------------>>
 60
-Use these SNES initialization defaults? (Y/n)
------------->>
-y
 Apply these changes? (y/N)
 ------------>>
 y
@@ -218,9 +214,6 @@ C
 Input random seed for reproducible initialization:
 ------------>>
 20260712
-Use these SNES initialization defaults? (Y/n)
------------->>
-y
 Add these species? (y/N)
 ------------>>
 y

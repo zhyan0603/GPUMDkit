@@ -22,10 +22,21 @@
 | `compute_cohesive` | `compute_cohesive <scale_start> <scale_end> <direction>` | `cohesive.out` |
 | `compute_elastic` | `compute_elastic <strain_value>` | `elastic.out` |
 | `compute_phonon` | `compute_phonon <displacement>` | `D.out`、`omega2.out` |
+| `compute_cmass` *（5.9.1 后 dev 新增）* | `compute_cmass <sample_interval> [group <group_method> <group>]` | `cmass.out` |
+| `compute_hessian` *（5.9.1 后 dev 新增）* | `compute_hessian analytic [output <path>] [output_format dense\|sparse] [raw_output <path>] [metadata <path>] [structure_output <path>]` | `hessian.out` |
+| `compute_xrd` *（5.9.1 后 dev 新增）* | `compute_xrd <interval> <wavelength> [two_theta <min> <max>] [lp <0\|1>] [group <method> <id>] [scale <sx> <sy> <sz> \| spacing <gx> <gy> <gz>]` | `xrd.out` |
+| `compute_sro` *（5.9.1 后 dev 新增）* | `compute_sro <interval> <rc_1> [<rc_2> ...]` | `sro.out` |
 
 对于 `compute_cohesive`，方向值 0-6 分别表示 x、y、z、xy、yz、zx 和 xyz 缩放；点数为 `(scale_end-scale_start)*1000+1`。`compute_elastic` 使用无量纲有限应变。两者都必须跟在 `potential` 之后。
 
 `compute_phonon` 需要 `kpoints.in`；当需要复制时，将 `replicate` 放在 `run.in` 的开头，然后在此即时计算之前加载势函数。位移单位为 Angstrom。当前参数格式没有 cutoff 参数。
+
+5.9.1 之后、6.0 之前的开发版新增命令（使用前请确认目标 GPUMD 可执行文件支持）：
+
+- `compute_cmass` 使用逐原子质量和未包装的笛卡尔坐标，仅支持经典 MD（PIMD、RPMD 和 TRPMD 会被拒绝）。省略 `group` 时包含所有原子，否则选择一个非空的从零开始分组。应在每个需要输出的 `run` 前给出。`cmass.out` 每次运行追加一个块，列为时间（ps）和未包装质心 x、y、z（Angstrom）。周期图像跟踪在首次启用时开始，在同一进程的连续经典运行之间保持，但无法恢复更早的跨界信息；从 `restart.xyz` 启动新进程时从保存坐标重新开始，不会自动重组初始跨界分子。若需匹配轨迹，配合带 `unwrapped_position_only` 的 `dump_xyz` 使用。
+- `compute_hessian` 必须跟在 `potential` 之后，目前支持单 GPU 上的普通 NEP；`hessian.out` 为覆盖写入。
+- `compute_xrd` 的 `<wavelength>` 单位为 Angstrom，要求轴对齐正交盒；`xrd.out` 为追加写入。
+- `compute_sro` 最多接受 16 个严格递增的壳层截断距离（`rc_1 < rc_2 < ...`），要求盒厚大于 `2 * rc_max`；`sro.out` 为追加写入。
 
 通用采样规则：
 

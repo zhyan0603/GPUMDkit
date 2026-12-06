@@ -19,7 +19,7 @@ if [ -z "$GPUMDkit_path" ]; then
     exit 1
 fi
 
-VERSION="1.6.0 (2026-11-17)"
+VERSION="1.6.0 (2026-12-06)"
 
 plt_path="${GPUMDkit_path}/Scripts/plt_scripts"
 analyzer_path="${GPUMDkit_path}/Scripts/analyzer"
@@ -109,7 +109,7 @@ function main(){
             case $choice in
                 "2") f2_sample_structures ;;
                 "201") f201_sample_structures ;; 
-                "202") f202_pynep_sample_structures ;;
+                "202") f202_frame_range ;;
                 "203") f203_neptrain_sample_structures ;;
                 "204") f204_perturb_structure ;;
                 "205") f205_select_max_force_deviation_structs ;;
@@ -225,8 +225,7 @@ function help_info_table(){
     echo " | -min_dist     Min distance (no PBC)           | -min_dist_pbc      Min distance with PBC              |"
     echo " | -filter_dist  Filter by min_dist (no PBC)     | -filter_dist_pbc   Filter by min_dist (PBC)           |"
     echo " | -pda          Probability density analysis    | -filter_box        Filter by box-edge length          |"
-    echo " | -pynep        Deprecated PyNEP sampling       | -nep_modifier      Modify NEP model interactively     |"
-    echo " | -shift_energy Interactive energy shift        |                                                       |"
+    echo " | -shift_energy Interactive energy shift        | -nep_modifier      Modify NEP model interactively     |"
     echo " +-------------------------------------------------------------------------------------------------------+"
     echo " | Python option help: gpumdkit.sh -<option> -h    Plot list: gpumdkit.sh -plt -h                        |"
     echo " +-------------------------------------------------------------------------------------------------------+"
@@ -532,18 +531,11 @@ if [ ! -z "$1" ]; then
         -chem_species)
             run_python_script "Zihan YAN (yanzihan@westlake.edu.cn)" "${analyzer_path}/analyze_chem_species.py" "${@:2}" ;;
 
-        -pynep)
-            source "${GPUMDkit_path}/src/f2_sample_structures.sh"
-            parallel_pynep_sample_structures ;;
-
         -nep_modifier)
             python "${GPUMDkit_path}/Scripts/utils/nep_modifier/nep_modifier.py" "${@:2}" ;;
 
         -frame_range)
             run_python_script "Zihan YAN (yanzihan@westlake.edu.cn)" "${sample_path}/frame_range.py" "${@:2}" ;;
-
-        -re_atoms)
-            run_python_script "Dian HUANG (huangdian@stu.xjtu.edu.cn)" "${utils_path}/renumber_atoms.py" "${@:2}" ;;
 
         -cbc)
             run_python_script "Zihan YAN (yanzihan@westlake.edu.cn)" "${analyzer_path}/charge_balance_check.py" "${@:2}" ;;

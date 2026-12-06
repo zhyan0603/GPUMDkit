@@ -25,7 +25,13 @@ Last-modified: 2026-05-16
 
 from ase.io import read
 import argparse
+import matplotlib.pyplot as plt
 import numpy as np
+
+plt.rcParams.update({
+    "font.family": "sans-serif",
+    "font.sans-serif": ["Arial", "DejaVu Sans", "Liberation Sans"],
+})
 
 try:
     from ferrodispcalc.vis import plane_profile, grid_data

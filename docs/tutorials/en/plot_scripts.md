@@ -169,7 +169,7 @@ Two files are written next to the data: `thermo.png` and `average_results.txt`, 
 | `prediction` / `test` | `*_train.out` | NEP prediction-mode parity plots for `train.xyz` | [NEP](plot_nep.md) |
 | `train_test` | `*_train.out`, `*_test.out` | Combined parity plots | [NEP](plot_nep.md) |
 | `parity_density` | `*_train.out` | Density-based parity plots | [NEP](plot_nep.md) |
-| `train_density` | `*_train.out` | Density-based training parity plots (stress preferred over virial) | [NEP](plot_nep.md) |
+| `train_density` | `loss.out`, `*_train.out` | Density-based training parity plots (stress preferred over virial) | [NEP](plot_nep.md) |
 | `force_errors` | `force_train.out` | Force error metrics | [NEP](plot_nep.md) |
 | `restart` | `nep.restart` | Restart file parameters | [NEP](plot_nep.md) |
 | `charge` | `train.xyz`, `charge_train.out` | Charge distribution | [NEP](plot_nep.md) |

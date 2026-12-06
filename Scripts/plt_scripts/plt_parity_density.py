@@ -95,9 +95,9 @@ ax1.plot([xmin, xmax], [xmin, xmax], color='gray', linestyle='-', linewidth=1)
 ax1.set_xlabel("DFT energy (eV/atom)", fontsize=FONT_SIZE)
 ax1.set_ylabel("NEP energy (eV/atom)", fontsize=FONT_SIZE)
 ax1.tick_params(labelsize=FONT_SIZE)
-energy_rmse = np.sqrt(mean_squared_error(energy_data[:, 0], energy_data[:, 1])) * 1000
-energy_mae = mean_absolute_error(energy_data[:, 0], energy_data[:, 1]) * 1000
-energy_r2 = r2_score(energy_data[:, 0], energy_data[:, 1])
+energy_rmse = np.sqrt(mean_squared_error(energy_data[:, 1], energy_data[:, 0])) * 1000
+energy_mae = mean_absolute_error(energy_data[:, 1], energy_data[:, 0]) * 1000
+energy_r2 = r2_score(energy_data[:, 1], energy_data[:, 0])
 ax1.text(0.05, 0.95,
          f"RMSE = {energy_rmse:.2f} meV/atom\n"
          f"MAE = {energy_mae:.2f} meV/atom\n"
@@ -126,9 +126,9 @@ ax2.plot([xmin, xmax], [xmin, xmax], color='gray', linestyle='-', linewidth=1)
 ax2.set_xlabel(r"DFT force (eV/$\mathrm{{\AA}}$)", fontsize=FONT_SIZE)
 ax2.set_ylabel(r"NEP force (eV/$\mathrm{{\AA}}$)", fontsize=FONT_SIZE)
 ax2.tick_params(labelsize=FONT_SIZE)
-force_rmse = np.sqrt(mean_squared_error(y_force, x_force)) * 1000
-force_mae = mean_absolute_error(y_force, x_force) * 1000
-force_r2 = r2_score(y_force, x_force)
+force_rmse = np.sqrt(mean_squared_error(x_force, y_force)) * 1000
+force_mae = mean_absolute_error(x_force, y_force) * 1000
+force_r2 = r2_score(x_force, y_force)
 ax2.text(0.05, 0.95,
          f'RMSE = {force_rmse:.2f} meV/'+r'$\mathrm{{\AA}}$'+f'\n'
          f'MAE = {force_mae:.2f} meV/'+r'$\mathrm{{\AA}}$'+f'\n'
@@ -162,9 +162,9 @@ else:
     ax3.set_xlabel(f"DFT {tensor_name.lower()} ({tensor_axis_unit})", fontsize=FONT_SIZE)
     ax3.set_ylabel(f"NEP {tensor_name.lower()} ({tensor_axis_unit})", fontsize=FONT_SIZE)
     ax3.tick_params(labelsize=FONT_SIZE)
-    tensor_rmse = np.sqrt(mean_squared_error(y_tensor, x_tensor)) * tensor_metric_scale
-    tensor_mae = mean_absolute_error(y_tensor, x_tensor) * tensor_metric_scale
-    tensor_r2 = r2_score(y_tensor, x_tensor)
+    tensor_rmse = np.sqrt(mean_squared_error(x_tensor, y_tensor)) * tensor_metric_scale
+    tensor_mae = mean_absolute_error(x_tensor, y_tensor) * tensor_metric_scale
+    tensor_r2 = r2_score(x_tensor, y_tensor)
     tensor_metrics = (tensor_r2, tensor_mae, tensor_rmse)
     ax3.text(0.05, 0.95,
              f"RMSE = {tensor_rmse:.4f} {tensor_metric_unit}\n"

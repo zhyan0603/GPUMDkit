@@ -130,6 +130,14 @@ def lmp2exyz(dump_file, elements):
                     f'min={min(types)}, max={max(types)}. Check the element list; a dump '
                     'with an element or mass column must be written without that column.')
             frame.set_chemical_symbols([type_to_element[t] for t in types])
+            # Strip calculator and non-structural properties (e.g. placeholder
+            # energy or forces) so dump.xyz contains only coordinates and cell.
+            frame.calc = None
+            for name in list(frame.arrays):
+                if name not in ('numbers', 'positions'):
+                    del frame.arrays[name]
+            for key in ('energy', 'forces', 'force', 'virial', 'stress'):
+                frame.info.pop(key, None)
 
     # Do not create/truncate dump.xyz if parsing produced no structures.
     if not frames or any(len(frame) == 0 for frame in frames):

@@ -86,7 +86,7 @@ gpumdkit.sh -plt parity_density
 生成基于密度的 NEP 训练 parity 图（能量、力、应力或 virial）。同时存在两种
 张量输出时优先使用应力。适用于散点图过密的大数据集。
 
-**输入文件：** `energy_train.out`、`force_train.out`，以及优先读取的
+**输入文件：** `loss.out`、`energy_train.out`、`force_train.out`，以及优先读取的
 `stress_train.out` 或回退使用的 `virial_train.out`
 
 ```bash

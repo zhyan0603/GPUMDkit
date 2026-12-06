@@ -334,8 +334,8 @@ for temp_folder in temp_folders:
         sigmaT_y = sigma_y * temp
         sigmaT_z = sigma_z * temp
 
-        if any(v <= 0 or np.isnan(v) for v in [sigmaT_all, sigmaT_x, sigmaT_y, sigmaT_z]):
-            print(f"[Skip] {temp_folder}: Invalid sigma_T values")
+        if not any(np.isfinite(v) and v > 0 for v in [sigmaT_all, sigmaT_x, sigmaT_y, sigmaT_z]):
+            print(f"[Skip] {temp_folder}: No positive finite sigma_T values in any direction")
             continue
 
         group_Ts.append(temp)
@@ -378,11 +378,14 @@ Ea_y, intercept_y, slope_y, r_y = fit_arrhenius(group_Ts, group_sigmaTs_y)
 Ea_z, intercept_z, slope_z, r_z = fit_arrhenius(group_Ts, group_sigmaTs_z)
 
 # Prepare labels with activation energies
+def _format_ea_label(name, ea):
+    return f'{name} ({ea:.3f} eV)' if ea is not None else f'{name} (N/A)'
+
 labels_with_ea = [
-    (f'Total ({Ea_all:.3f} eV)', group_sigmaTs_all, intercept_all, slope_all, '#457B9D', 'o'),
-    (f'X ({Ea_x:.3f} eV)', group_sigmaTs_x, intercept_x, slope_x, '#D62828', 's'),
-    (f'Y ({Ea_y:.3f} eV)', group_sigmaTs_y, intercept_y, slope_y, '#2A9D8F', '^'),
-    (f'Z ({Ea_z:.3f} eV)', group_sigmaTs_z, intercept_z, slope_z, '#E9C46A', 'd')
+    (_format_ea_label('Total', Ea_all), group_sigmaTs_all, Ea_all, intercept_all, slope_all, r_all, '#457B9D', 'o'),
+    (_format_ea_label('X', Ea_x), group_sigmaTs_x, Ea_x, intercept_x, slope_x, r_x, '#D62828', 's'),
+    (_format_ea_label('Y', Ea_y), group_sigmaTs_y, Ea_y, intercept_y, slope_y, r_y, '#2A9D8F', '^'),
+    (_format_ea_label('Z', Ea_z), group_sigmaTs_z, Ea_z, intercept_z, slope_z, r_z, '#E9C46A', 'd')
 ]
 
 # Print conductivity tables
@@ -412,19 +415,22 @@ for temp, s_all, s_x, s_y, s_z in zip(group_Ts, group_sigmaTs_all, group_sigmaTs
 print(line)
 
 # Print activation energies
-print(f"\n{cell}, Ea_total: {Ea_all:.3f} eV, R2 = {r_all ** 2:.4f}")
-print(f"{cell}, Ea_x: {Ea_x:.3f} eV, R2 = {r_x ** 2:.4f}")
-print(f"{cell}, Ea_y: {Ea_y:.3f} eV, R2 = {r_y ** 2:.4f}")
-print(f"{cell}, Ea_z: {Ea_z:.3f} eV, R2 = {r_z ** 2:.4f}")
+for dir_label, ea_val, r_val in [('total', Ea_all, r_all), ('x', Ea_x, r_x), ('y', Ea_y, r_y), ('z', Ea_z, r_z)]:
+    prefix = "\n" if dir_label == 'total' else ""
+    if ea_val is not None:
+        print(f"{prefix}{cell}, Ea_{dir_label}: {ea_val:.3f} eV, R2 = {r_val ** 2:.4f}")
+    else:
+        print(f"{prefix}{cell}, Ea_{dir_label}: N/A (fewer than 2 positive points)")
 
 # Plot each direction
-for label, sigmaT_data, intercept, slope, color, marker in labels_with_ea:
-    # Fitted line
-    y_fit_log10 = slope * x_fit_range + intercept
-    ax.plot(x_fit_range, y_fit_log10, '--', c=color, linewidth=1.2)
-    # Data points
-    ax.plot(1000/group_Ts, np.log10(sigmaT_data), marker, label=label,
-            c=color, markersize=7 if marker == 'o' else 6, markerfacecolor='none', markeredgewidth=1.3)
+for label, sigmaT_data, ea_val, intercept, slope, _r_val, color, marker in labels_with_ea:
+    valid_mask = np.isfinite(sigmaT_data) & (sigmaT_data > 0)
+    if ea_val is not None:
+        y_fit_log10 = slope * x_fit_range + intercept
+        ax.plot(x_fit_range, y_fit_log10, '--', c=color, linewidth=1.2)
+    if np.any(valid_mask):
+        ax.plot(1000/group_Ts[valid_mask], np.log10(sigmaT_data[valid_mask]), marker, label=label,
+                c=color, markersize=7 if marker == 'o' else 6, markerfacecolor='none', markeredgewidth=1.3)
 
 # Set axis labels with proper formatting
 ax.set_xlabel('1000/T (1/K)')
@@ -445,15 +451,17 @@ ax.yaxis.set_major_formatter(ticker.FormatStrFormatter('%.1f'))
 
 # Calculate conductivity at 300K for each direction
 target_T = 300
-sig_300_all = (10**(slope_all * (1000/target_T) + intercept_all)) / target_T
-sig_300_x = (10**(slope_x * (1000/target_T) + intercept_x)) / target_T
-sig_300_y = (10**(slope_y * (1000/target_T) + intercept_y)) / target_T
-sig_300_z = (10**(slope_z * (1000/target_T) + intercept_z)) / target_T
-
-print(f"at {target_T}K, {cell}: Sigma_total = {sig_300_all:.3e} S/cm")
-print(f"at {target_T}K, {cell}: Sigma_x = {sig_300_x:.3e} S/cm")
-print(f"at {target_T}K, {cell}: Sigma_y = {sig_300_y:.3e} S/cm")
-print(f"at {target_T}K, {cell}: Sigma_z = {sig_300_z:.3e} S/cm")
+for dir_label, slope_val, intercept_val in [
+    ('total', slope_all, intercept_all),
+    ('x', slope_x, intercept_x),
+    ('y', slope_y, intercept_y),
+    ('z', slope_z, intercept_z),
+]:
+    if slope_val is not None and intercept_val is not None:
+        sig_300 = (10**(slope_val * (1000/target_T) + intercept_val)) / target_T
+        print(f"at {target_T}K, {cell}: Sigma_{dir_label} = {sig_300:.3e} S/cm")
+    else:
+        print(f"at {target_T}K, {cell}: Sigma_{dir_label} = N/A")
 
 # Subplot geometry (figure fractions); tune these to adjust margins
 fig.subplots_adjust(left=0.17, right=0.96, top=0.83, bottom=0.14)

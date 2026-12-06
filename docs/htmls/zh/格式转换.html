@@ -460,7 +460,7 @@ Example: ./train.xyz
 <div class="code"><div class="cap"><i></i><i></i><i></i><span>bash</span></div><pre><code>gpumdkit.sh -lmp2exyz dump.lammpstrj Li Y Cl   # 文本 dump：转换所有帧
 gpumdkit.sh -lmp2exyz model.data Li Y Cl       # data 文件：一个结构</code></pre><button class="copy-btn" data-copy-pre aria-label="Copy"><svg class="cp"><use href="#i-copy"/></svg><svg class="ok"><use href="#i-check"/></svg></button></div>
 <p>元素顺序必须对应 LAMMPS 中的 atom type ID：type 1 是 Li、type 2 是 Y、type 3 是 Cl 时，输入 <code>Li Y Cl</code>。结果写入 <code>dump.xyz</code>；如果没有读到任何结构，则不会写出文件。文件类型会自动识别，压缩文件（<code>.gz</code>、<code>.bz2</code>、<code>.xz</code>）也可以直接使用。</p>
-<p>对于 data 文件（<code>units metal</code>），会把盒子原点移到零点并把原子放回盒内，符合 GPUMD 的要求。data 文件中若有速度（换算为 Å/fs）、质量和电荷，也会一并保留；注意 GPUMD 会把 <code>model.xyz</code> 中的速度作为初始速度。不支持带 <code>element</code> 或 <code>mass</code> 列的 dump，请只输出 type 编号。</p>
+<p>对于文本 dump，会剥离非结构属性（如力、速度、电荷及 ASE 占位属性），<code>dump.xyz</code> 仅保留原子坐标和晶胞。对于 data 文件（<code>units metal</code>），会把盒子原点移到零点并把原子放回盒内，符合 GPUMD 的要求。data 文件中若有速度（换算为 Å/fs）、质量和电荷，也会一并保留；注意 GPUMD 会把 <code>model.xyz</code> 中的速度作为初始速度。不支持带 <code>element</code> 或 <code>mass</code> 列的 dump，请只输出 type 编号。</p>
 <p>交互模式关键词：<code>lmp2exyz</code></p>
 <div class="code"><div class="cap"><i></i><i></i><i></i><span>text</span></div><pre><code>Input &lt;dump_or_data_file&gt; &lt;element1&gt; &lt;element2&gt; ...
 Example: dump.lammpstrj Li O

@@ -48,7 +48,7 @@ gpumdkit.sh -plt -h               # Plot help
 gpumdkit.sh -calc -h              # Calculator help
 ```
 
-For current Python-backed commands, detailed usage, type conversion, file checks, and errors live in the target Python script and are reached through `-h`. `gpumdkit.sh` mainly routes arguments; large dispatchers provide broad help. Legacy Shell/menu routes such as `-pynep` and `-time` do not implement the same per-command help contract, so inspect their module reference or interactive prompt instead of assuming `-h` support.
+For current Python-backed commands, detailed usage, type conversion, file checks, and errors live in the target Python script and are reached through `-h`. `gpumdkit.sh` mainly routes arguments; large dispatchers provide broad help. Legacy Shell/menu routes such as `-time` do not implement the same per-command help contract, so inspect their module reference or interactive prompt instead of assuming `-h` support.
 
 ## Module Overview
 
@@ -69,7 +69,7 @@ For current Python-backed commands, detailed usage, type conversion, file checks
 | `gpumdkit.sh -doctor` | Check the configured path, Python/Bash versions, and common or feature-specific Python packages; missing optional packages do not affect unrelated functions |
 | `gpumdkit.sh -skill` | Print the canonical unified Skill path and cross-client installation hints |
 | `gpumdkit.sh -time <gpumd\|wpe\|nep\|gnep>` | Monitor GPUMD, WPE, NEP, or GNEP progress |
-| `gpumdkit.sh -nep_modifier [nep.txt] [nep.restart\|-] [nep.in\|-]` | Inspect and modify a NEP4 model through calorine; source files are preserved, while expansion, reduction, and adding species require matching restart data and explicit scientific choices |
+| `gpumdkit.sh -nep_modifier [nep.txt] [nep.restart\|-] [nep.in\|-]` | Inspect and modify a NEP4 model through `calorine >= 4.0`; source files are preserved, while expansion, reduction, and adding species require matching restart data and explicit scientific choices |
 | `gpumdkit.sh -clean` | Remove generated/extra files from the current directory; preview the cleanup implementation and get explicit deletion approval before running |
 | `gpumdkit.sh -update` | Run GPUMDkit's networked self-update; inspect worktree changes and get explicit update authorization first |
 

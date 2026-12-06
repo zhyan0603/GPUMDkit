@@ -35,8 +35,49 @@ from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
 
 
-MIN_CALORINE_VERSION = (3, 4)
+MIN_CALORINE_VERSION = (4, 0)
 BOX_WIDTH = 79
+ARCHITECTURE_KEYS = (
+    "version",
+    "type",
+    "model_type",
+    "mode",
+    "cutoff",
+    "n_max",
+    "basis_size",
+    "l_max",
+    "neuron",
+    "zbl",
+    "use_typewise_cutoff",
+    "use_typewise_cutoff_zbl",
+    "charge_mode",
+    "charge_vdw",
+    "vdw",
+)
+
+
+def _normalize_nep_value(value):
+    """Normalize scalar vs single-element list values returned by calorine.read_nepfile."""
+    if isinstance(value, (list, tuple)):
+        if len(value) == 1:
+            return _normalize_nep_value(value[0])
+        return tuple(_normalize_nep_value(item) for item in value)
+    return value
+
+
+def _values_equivalent(expected, actual):
+    """Compare nep.in field values by semantic value rather than container shape."""
+    norm_expected = _normalize_nep_value(expected)
+    norm_actual = _normalize_nep_value(actual)
+    if isinstance(norm_expected, tuple) and isinstance(norm_actual, tuple):
+        return len(norm_expected) == len(norm_actual) and all(
+            _values_equivalent(a, b) for a, b in zip(norm_expected, norm_actual)
+        )
+    if isinstance(norm_expected, (int, float)) and isinstance(norm_actual, (int, float)):
+        return abs(float(norm_expected) - float(norm_actual)) <= 1.0e-9 * max(
+            1.0, abs(float(norm_expected)), abs(float(norm_actual))
+        )
+    return norm_expected == norm_actual
 
 
 def print_usage():
@@ -65,8 +106,8 @@ if len(CLI_ARGS) > 3:
 try:
     from calorine.nep import read_model, read_nepfile, write_nepfile
 except ImportError:
-    print(" Error: calorine package (>=3.4) is required.")
-    print(" Install it with: pip install 'calorine>=3.4'")
+    print(" Error: calorine package (>=4.0) is required.")
+    print(" Install it with: pip install 'calorine>=4.0'")
     sys.exit(1)
 
 print(" This function requires the calorine package.")
@@ -96,7 +137,7 @@ except PackageNotFoundError:
     CALORINE_VERSION = "unknown"
 
 if CALORINE_VERSION != "unknown" and version_tuple(CALORINE_VERSION) < MIN_CALORINE_VERSION:
-    print(f" Error: calorine >=3.4 is required; found {CALORINE_VERSION}.")
+    print(f" Error: calorine >=4.0 is required; found {CALORINE_VERSION}.")
     sys.exit(1)
 
 
@@ -223,27 +264,41 @@ def supports_parameter(method, parameter):
     return parameter in inspect.signature(method).parameters
 
 
-def ask_snes_settings(operation, include_sigma_new=False):
-    """Ask whether to use documented calorine SNES initialization defaults."""
-    defaults = {"sigma_factor": 0.1, "sigma_floor": 1.0e-6}
-    if include_sigma_new:
-        defaults["sigma_new"] = 0.1 if operation == "add_species" else 0.01
-    values = ", ".join(f"{key}={value:g}" for key, value in defaults.items())
-    print(f" Calorine documented defaults: {values}")
-    if ask_yes_no("Use these SNES initialization defaults?", default=True):
-        return {}
-    settings = {}
-    if include_sigma_new:
-        settings["sigma_new"] = ask_float(
-            "Input sigma_new:", default=defaults["sigma_new"], minimum=0.0
-        )
-    settings["sigma_factor"] = ask_float(
-        "Input sigma_factor:", default=defaults["sigma_factor"], minimum=0.0
-    )
-    settings["sigma_floor"] = ask_float(
-        "Input sigma_floor:", default=defaults["sigma_floor"], minimum=0.0
-    )
-    return settings
+def ask_restart_sigma_settings(has_unset_params=False):
+    """Ask how to initialize or reopen restart sigmas via calorine >=4.0 set_restart_sigma."""
+    if has_unset_params:
+        print(" New parameters have unset restart sigmas and will be initialized via set_restart_sigma().")
+        if ask_yes_no("Use calorine default set_restart_sigma() settings?", default=True):
+            return {"apply": True, "kwargs": {}}
+        target = read_input("Target parameters ('unset' or 'all'):", default="unset").lower()
+        while target not in ("unset", "all"):
+            print(" Error: please enter 'unset' or 'all'.")
+            target = read_input("Target parameters ('unset' or 'all'):", default="unset").lower()
+        factor = ask_float("Input sigma factor:", default=0.1, minimum=0.0)
+        floor = ask_float("Input sigma floor:", default=1.0e-6, minimum=0.0)
+        return {"apply": True, "kwargs": {"target": target, "factor": factor, "floor": floor}}
+
+    if not ask_yes_no("Re-open restart sigmas for all remaining parameters?", default=False):
+        return {"apply": False, "kwargs": {}}
+    factor = ask_float("Input sigma factor:", default=0.1, minimum=0.0)
+    floor = ask_float("Input sigma floor:", default=1.0e-6, minimum=0.0)
+    return {"apply": True, "kwargs": {"target": "all", "factor": factor, "floor": floor}}
+
+
+def apply_restart_sigma(model, sigma_plan):
+    """Apply calorine >=4.0 set_restart_sigma() to populate or reopen restart sigmas."""
+    if not sigma_plan["apply"] or not has_restart(model):
+        return model
+    method = getattr(model, "set_restart_sigma", None)
+    if method is None:
+        raise TypeError("calorine >=4.0 Model.set_restart_sigma() is not available")
+    filtered = {
+        key: value
+        for key, value in sigma_plan["kwargs"].items()
+        if supports_parameter(method, key)
+    }
+    result = method(**filtered)
+    return model if result is None else result
 
 
 def model_snapshot(model):
@@ -343,15 +398,15 @@ def op_augment(model):
             maximum=120,
         )
     if "2" in choices:
-        kwargs["l_max_4b"] = ask_int(
-            f"Input target l_max_4b (current: {model.l_max_4b}):",
-            minimum=model.l_max_4b + 1,
-        )
+        if model.l_max_4b >= 2:
+            print(f" Notice: l_max_4b is already enabled ({model.l_max_4b}); no change will be made.")
+        else:
+            kwargs["l_max_4b"] = 2
     if "3" in choices:
-        kwargs["l_max_5b"] = ask_int(
-            f"Input target l_max_5b (current: {model.l_max_5b}):",
-            minimum=model.l_max_5b + 1,
-        )
+        if model.l_max_5b >= 1:
+            print(f" Notice: l_max_5b is already enabled ({model.l_max_5b}); no change will be made.")
+        else:
+            kwargs["l_max_5b"] = 1
     for choice, name in (("4", "112"), ("5", "123"), ("6", "233"), ("7", "134")):
         if choice in choices:
             if int(getattr(model, f"has_q_{name}", 0)) == 1:
@@ -371,10 +426,12 @@ def op_augment(model):
         print(" Operation canceled: no applicable changes were selected.")
         return model, None
 
-    kwargs.update(ask_snes_settings("augment", include_sigma_new=True))
+    sigma_plan = ask_restart_sigma_settings(has_unset_params=True)
     print(" Requested changes:")
     for key, value in kwargs.items():
         print(f"   {key} = {value}")
+    if sigma_plan["kwargs"]:
+        print(f"   set_restart_sigma = {sigma_plan['kwargs']}")
     if not ask_yes_no("Apply these changes?", default=False):
         print(" Operation canceled.")
         return model, None
@@ -382,11 +439,15 @@ def op_augment(model):
     before = model_snapshot(model)
     try:
         new_model = model.augment(**kwargs)
+        new_model = apply_restart_sigma(new_model, sigma_plan)
     except (TypeError, ValueError, OSError) as error:
         print(f" Error: model expansion failed: {error}.")
         return model, None
     changes = print_change_result(before, model_snapshot(new_model))
-    return new_model, {"operation": "augment", "arguments": kwargs, "changes": changes, "retraining": True}
+    recorded = dict(kwargs)
+    if sigma_plan["kwargs"]:
+        recorded["set_restart_sigma"] = sigma_plan["kwargs"]
+    return new_model, {"operation": "augment", "arguments": recorded, "changes": changes, "retraining": True}
 
 
 def op_prune(model):
@@ -420,20 +481,12 @@ def op_prune(model):
         if model.l_max_4b <= 0:
             print(" Notice: l_max_4b is already zero.")
         else:
-            kwargs["l_max_4b"] = ask_int(
-                f"Input target l_max_4b (current: {model.l_max_4b}):",
-                minimum=0,
-                maximum=model.l_max_4b - 1,
-            )
+            kwargs["l_max_4b"] = 0
     if "3" in choices:
         if model.l_max_5b <= 0:
             print(" Notice: l_max_5b is already zero.")
         else:
-            kwargs["l_max_5b"] = ask_int(
-                f"Input target l_max_5b (current: {model.l_max_5b}):",
-                minimum=0,
-                maximum=model.l_max_5b - 1,
-            )
+            kwargs["l_max_5b"] = 0
     for choice, name in (("4", "112"), ("5", "123"), ("6", "233"), ("7", "134")):
         if choice in choices:
             if int(getattr(model, f"has_q_{name}", 0)) == 0:
@@ -449,10 +502,12 @@ def op_prune(model):
         print(" Operation canceled: no applicable changes were selected.")
         return model, None
 
-    kwargs.update(ask_snes_settings("prune"))
+    sigma_plan = ask_restart_sigma_settings(has_unset_params=False)
     print(" Requested changes:")
     for key, value in kwargs.items():
         print(f"   {key} = {value}")
+    if sigma_plan["apply"]:
+        print(f"   set_restart_sigma = {sigma_plan['kwargs']}")
     if not ask_yes_no("Apply these changes?", default=False):
         print(" Operation canceled.")
         return model, None
@@ -460,11 +515,15 @@ def op_prune(model):
     before = model_snapshot(model)
     try:
         new_model = model.prune(**kwargs)
+        new_model = apply_restart_sigma(new_model, sigma_plan)
     except (TypeError, ValueError, OSError) as error:
         print(f" Error: model reduction failed: {error}.")
         return model, None
     changes = print_change_result(before, model_snapshot(new_model))
-    return new_model, {"operation": "prune", "arguments": kwargs, "changes": changes, "retraining": True}
+    recorded = dict(kwargs)
+    if sigma_plan["apply"]:
+        recorded["set_restart_sigma"] = sigma_plan["kwargs"]
+    return new_model, {"operation": "prune", "arguments": recorded, "changes": changes, "retraining": True}
 
 
 def read_species(prompt):
@@ -512,10 +571,12 @@ def op_add_species(model):
         kwargs["angular_cutoff"] = angular_cutoffs
 
     kwargs["seed"] = ask_int("Input random seed for reproducible initialization:", minimum=0)
-    kwargs.update(ask_snes_settings("add_species", include_sigma_new=True))
+    sigma_plan = ask_restart_sigma_settings(has_unset_params=True)
     print(" Requested changes:")
     for key, value in kwargs.items():
         print(f"   {key} = {value}")
+    if sigma_plan["kwargs"]:
+        print(f"   set_restart_sigma = {sigma_plan['kwargs']}")
     if not ask_yes_no("Add these species?", default=False):
         print(" Operation canceled.")
         return model, None
@@ -523,11 +584,15 @@ def op_add_species(model):
     before = model_snapshot(model)
     try:
         new_model = model.add_species(**kwargs)
+        new_model = apply_restart_sigma(new_model, sigma_plan)
     except (TypeError, ValueError, OSError) as error:
         print(f" Error: adding species failed: {error}.")
         return model, None
     changes = print_change_result(before, model_snapshot(new_model))
-    return new_model, {"operation": "add_species", "arguments": kwargs, "changes": changes, "retraining": True}
+    recorded = dict(kwargs)
+    if sigma_plan["kwargs"]:
+        recorded["set_restart_sigma"] = sigma_plan["kwargs"]
+    return new_model, {"operation": "add_species", "arguments": recorded, "changes": changes, "retraining": True}
 
 
 def op_remove_species(model):
@@ -542,22 +607,27 @@ def op_remove_species(model):
         print(" Error: at least one species must remain in the model.")
         return model, None
 
-    kwargs = {}
+    sigma_plan = {"apply": False, "kwargs": {}}
     if has_restart(model):
-        kwargs.update(ask_snes_settings("remove_species"))
+        sigma_plan = ask_restart_sigma_settings(has_unset_params=False)
     print(f" Species to remove: {' '.join(species)}")
+    if sigma_plan["apply"]:
+        print(f"   set_restart_sigma = {sigma_plan['kwargs']}")
     if not ask_yes_no("Remove these species?", default=False):
         print(" Operation canceled.")
         return model, None
 
     before = model_snapshot(model)
     try:
-        new_model = model.remove_species(species, **kwargs)
+        new_model = model.remove_species(species)
+        new_model = apply_restart_sigma(new_model, sigma_plan)
     except (TypeError, ValueError, OSError) as error:
         print(f" Error: removing species failed: {error}.")
         return model, None
     changes = print_change_result(before, model_snapshot(new_model))
-    arguments = {"species": species, **kwargs}
+    arguments = {"species": species}
+    if sigma_plan["apply"]:
+        arguments["set_restart_sigma"] = sigma_plan["kwargs"]
     return new_model, {"operation": "remove_species", "arguments": arguments, "changes": changes, "retraining": False}
 
 
@@ -570,22 +640,27 @@ def op_keep_species(model):
         print(f" Error: species not present in the model: {' '.join(missing)}.")
         return model, None
 
-    kwargs = {}
+    sigma_plan = {"apply": False, "kwargs": {}}
     if has_restart(model):
-        kwargs.update(ask_snes_settings("keep_species"))
+        sigma_plan = ask_restart_sigma_settings(has_unset_params=False)
     print(f" Species to keep: {' '.join(species)}")
+    if sigma_plan["apply"]:
+        print(f"   set_restart_sigma = {sigma_plan['kwargs']}")
     if not ask_yes_no("Keep only these species?", default=False):
         print(" Operation canceled.")
         return model, None
 
     before = model_snapshot(model)
     try:
-        new_model = model.keep_species(species, **kwargs)
+        new_model = model.keep_species(species)
+        new_model = apply_restart_sigma(new_model, sigma_plan)
     except (TypeError, ValueError, OSError) as error:
         print(f" Error: keeping species failed: {error}.")
         return model, None
     changes = print_change_result(before, model_snapshot(new_model))
-    arguments = {"species": species, **kwargs}
+    arguments = {"species": species}
+    if sigma_plan["apply"]:
+        arguments["set_restart_sigma"] = sigma_plan["kwargs"]
     return new_model, {"operation": "keep_species", "arguments": arguments, "changes": changes, "retraining": False}
 
 
@@ -664,28 +739,42 @@ def export_model(model, model_path, restart_path, nep_in_path, history):
     include_restart = has_restart(model)
     stem, final_paths = safe_bundle_paths(out_dir, model_path.stem, include_restart)
     architecture_params = dict(model.training_parameters)
+    if isinstance(architecture_params.get("zbl"), (list, tuple)):
+        architecture_params["zbl"] = architecture_params["zbl"][-1]
+    zbl_factor = getattr(model, "zbl_typewise_cutoff_factor", None)
+    if zbl_factor is not None and "use_typewise_cutoff_zbl" not in architecture_params:
+        architecture_params["use_typewise_cutoff_zbl"] = zbl_factor
+
     if nep_in_path is not None:
         try:
             old_params = read_nepfile(str(nep_in_path))
         except (OSError, ValueError, TypeError) as error:
             print(f" Error: failed to read source nep.in: {error}.")
             return False
-        # Current GPUMD uses a single outer cutoff in nep.in, while calorine's
-        # model representation stores the inner and outer ZBL cutoffs. Preserve
-        # the source nep.in spelling instead of replacing it with a two-value
-        # model representation that calorine.read_nepfile cannot read back.
-        if "zbl" in old_params:
-            architecture_params.pop("zbl", None)
-        old_params.update(architecture_params)
-        params = old_params
+        # Drop all stale architecture keys (including legacy 'mode' alias and
+        # charge-only options when no charge head remains), then place the
+        # modified model's architecture fields BEFORE remaining training keys
+        # so GPUMD ordering requirements (e.g., 'type' before 'type_weight')
+        # are always satisfied.
+        source_charge_mode = old_params.get("charge_mode")
+        for key in ARCHITECTURE_KEYS:
+            old_params.pop(key, None)
+        if "charge_mode" not in architecture_params:
+            old_params.pop("flip_charge", None)
+        params = {**architecture_params, **old_params}
+        if (
+            "charge_mode" in architecture_params
+            and isinstance(source_charge_mode, (list, tuple))
+            and len(source_charge_mode) == 2
+        ):
+            if "flip_charge" in old_params:
+                print(" Error: source nep.in sets flip_charge both separately and in charge_mode.")
+                return False
+            # Keep the restart option in the syntax used by the source file.
+            params["charge_mode"] = [architecture_params["charge_mode"], source_charge_mode[1]]
     else:
         print(" Notice: no source nep.in was supplied; exporting architecture fields only.")
         params = architecture_params
-        if isinstance(params.get("zbl"), (list, tuple)):
-            params["zbl"] = params["zbl"][-1]
-        zbl_factor = getattr(model, "zbl_typewise_cutoff_factor", None)
-        if zbl_factor is not None:
-            params["use_typewise_cutoff_zbl"] = zbl_factor
 
     if "type_weight" in params and len(params["type_weight"]) != len(model.types):
         print(
@@ -713,20 +802,29 @@ def export_model(model, model_path, restart_path, nep_in_path, history):
                 model.write_restart(str(temp_restart))
                 temp_paths["restart"] = temp_restart
 
-            write_nepfile(params, str(temp_dir))
-            generated_input = temp_dir / "nep.in"
             temp_input = temp_dir / final_paths["input"].name
-            generated_input.rename(temp_input)
+            write_nepfile(str(temp_input), params)
             temp_paths["input"] = temp_input
 
             # Verify that calorine can parse the file it just wrote and that
-            # the architecture fields match the modified model.
+            # the architecture fields match the modified model semantically.
             parsed_input = read_nepfile(str(temp_input))
             for key in ("version", "type", "cutoff", "n_max", "basis_size", "l_max", "neuron"):
                 if key not in parsed_input:
                     raise ValueError(f"generated nep.in is missing architecture field '{key}'")
-                if parsed_input[key] != params[key]:
+                if not _values_equivalent(architecture_params[key], parsed_input[key]):
                     raise ValueError(f"generated nep.in field '{key}' failed round-trip validation")
+            for key in ("model_type", "charge_mode", "zbl", "use_typewise_cutoff_zbl"):
+                if key in architecture_params:
+                    expected = params[key] if key == "charge_mode" else architecture_params[key]
+                    if key not in parsed_input or not _values_equivalent(
+                        expected, parsed_input[key]
+                    ):
+                        raise ValueError(f"generated nep.in field '{key}' failed round-trip validation")
+                elif key in parsed_input:
+                    raise ValueError(f"generated nep.in contains stale architecture field '{key}'")
+            if "mode" in parsed_input:
+                raise ValueError("generated nep.in contains stale legacy field 'mode'")
 
             temp_summary = temp_dir / final_paths["summary"].name
             temp_summary.write_text(

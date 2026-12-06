@@ -63,8 +63,8 @@ Run `gpumdkit.sh` and choose `2) Sample Structures`. The entries are described i
 |                 SAMPLE STRUCTURE TOOLS               |
 +------------------------------------------------------+
 | 201) Sample structures from extxyz                   |
-| 202) PyNEP sampling [deprecated]                     |
-| 203) FPS sampling by NepTrain [preferred]            |
+| 202) Extract frames by range                         |
+| 203) FPS sampling by NepTrain                        |
 | 204) Perturb structure                               |
 | 205) Select max force deviation structs              |
 | 206) Split training and test sets                    |
@@ -81,7 +81,7 @@ Available entries:
 | Menu | Method | Use Case |
 |------|--------|----------|
 | 201 | Uniform/random sampling | quick frame selection from a trajectory |
-| 202 | PyNEP notice | prints a notice; use `gpumdkit.sh -pynep` to run PyNEP |
+| 202 | Extract frames by range | extract a contiguous fraction of frames (`-frame_range`) |
 | 203 | NepTrain FPS | descriptor-based FPS with NepTrain |
 | 204 | Perturb structure | generate perturbed structures from POSCAR/CONTCAR |
 | 205 | Force-deviation selection | select structures with high model deviation |
@@ -174,49 +174,15 @@ Choose selection method:
 
 This function requires the `NepTrain` package. If you use this function, we recommend citing the NepTrain paper printed by the script.
 
-## Deprecated PyNEP FPS
+## Extract Frames by Range
 
-PyNEP FPS is kept for compatibility, but it is only exposed through the direct `-pynep` entry.
-
-If you choose `202` from the interactive menu, it prints:
-
-```text
-+-------------------------------------------------+
-| Function 202 is no longer supported here.       |
-| PyNEP package is no longer actively maintained. |
-| Please use 203) NepTrain sampling instead.      |
-| If you still need PyNEP compatibility, run:     |
-|                 gpumdkit.sh -pynep              |
-+-------------------------------------------------+
-```
-
-### Serial PyNEP
+Extracts a contiguous fractional slice of frames from an extxyz trajectory. Choose `202` in interactive mode, or run the CLI entry directly:
 
 ```bash
-python "${GPUMDkit_path}/Scripts/sample_structures/pynep_select_structs.py" dump.xyz train.xyz nep.txt
+gpumdkit.sh -frame_range dump.xyz 0.2 0.5
 ```
 
-### Parallel PyNEP
-
-```bash
-python "${GPUMDkit_path}/Scripts/sample_structures/parallel_pynep_select_structs.py" dump.xyz train.xyz nep.txt 8
-```
-
-The last argument is the number of CPU threads.
-
-### GPUMDkit Entry
-
-```bash
-gpumdkit.sh -pynep
-```
-
-Then input:
-
-```text
-dump.xyz train.xyz nep.txt 8
-```
-
-This entry requires `pynep` and is kept for compatibility.
+Arguments: `dump.xyz` (input trajectory), `0.2` (start fraction, `0.0` to `1.0`), `0.5` (end fraction, `0.0` to `1.0`). Output is written to `<input>_<start>_<end>.xyz`.
 
 ## Structure Perturbation
 

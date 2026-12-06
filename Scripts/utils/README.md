@@ -10,7 +10,6 @@
 | `clean_extra_files.sh` | `gpumdkit.sh -clean` | Interactively remove temporary files in the current directory |
 | `update_gpumdkit.sh` | `gpumdkit.sh -update` or `gpumdkit.sh -U` | Pull the latest GPUMDkit code from the current Git branch |
 | `completion.sh` | sourced by the installer | Bash completion for `gpumdkit.sh` commands |
-| `renumber_atoms.py` | `gpumdkit.sh -re_atoms <input> <output>` | Renumber atom IDs in LAMMPS dump files |
 | `doctor.py` | `gpumdkit.sh -doctor` | Report the configured path, runtime versions, and available Python packages |
 | `skill_info.sh` | `gpumdkit.sh -skill` | Show the English and Chinese Agent Skill directories and installation hints |
 | `nep_modifier/` | `gpumdkit.sh -nep_modifier` | Interactive NEP model editing utilities |
@@ -86,16 +85,6 @@ This command only prints the available English and Chinese skill locations and
 cross-client installation examples. It does not create links or change an agent
 configuration. See [`skills/README.md`](../../skills/README.md) before choosing
 whether a skill should be installed globally or for one project.
-
----
-
-## Renumber LAMMPS Atom IDs
-
-```bash
-gpumdkit.sh -re_atoms dump.lammpstrj renumbered.lammpstrj
-```
-
-This command rewrites atom IDs in each `ITEM: ATOMS` section of a LAMMPS dump file so that IDs start from 1 in every frame.
 
 ---
 

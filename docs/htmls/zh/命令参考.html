@@ -482,22 +482,19 @@ gpumdkit.sh -plt -h</code></pre><button class="copy-btn" data-copy-pre aria-labe
 <td><code>gpumdkit.sh -nep_modifier [nep.txt] [nep.restart\|-] [nep.in\|-]</code></td>
 <td>安全修改并导出 NEP4 模型文件包</td>
 </tr>
-<tr>
-<td><code>-pynep</code></td>
-<td><code>gpumdkit.sh -pynep</code></td>
-<td>已弃用的 PyNEP FPS 采样</td>
-</tr>
 </tbody>
 </table></div>
 <h3 id="nep-模型修改器">NEP 模型修改器</h3>
 <p><code>-nep_modifier</code> 提供 NEP4 模型的容量调整、元素增删和文件包导出功能，需要
-<code>calorine &gt;= 3.4</code>。扩展、缩减和添加元素还需要与模型匹配的 <code>nep.restart</code>；
+<code>calorine &gt;= 4.0</code>。扩展、缩减和添加元素还需要与模型匹配的 <code>nep.restart</code>；
 建议同时提供源 <code>nep.in</code>。</p>
 <div class="code"><div class="cap"><i></i><i></i><i></i><span>bash</span></div><pre><code>gpumdkit.sh -nep_modifier
 gpumdkit.sh -nep_modifier models/nep.txt models/nep.restart models/nep.in
 gpumdkit.sh -nep_modifier -h</code></pre><button class="copy-btn" data-copy-pre aria-label="Copy"><svg class="cp"><use href="#i-copy"/></svg><svg class="ok"><use href="#i-check"/></svg></button></div>
 <p>不载入 restart 时，可用 <code>-</code> 占位，仍可移除或保留指定元素。继续训练时应使用
-同一导出文件包中的 <code>.in</code>、<code>.txt</code> 和 <code>.restart</code>，并在实际使用前重新训练和验证。</p>
+同一导出文件包中的 <code>.in</code>、<code>.txt</code> 和 <code>.restart</code>，并在实际使用前重新训练和验证。
+模型保留电荷头时，导出会保留源文件的 <code>flip_charge</code> 设置，包括写在
+<code>charge_mode</code> 第二个参数中的设置。</p>
 <h4 id="必须引用-calorine">必须引用 calorine</h4>
 <p>该 GPUMDkit 功能直接调用 calorine 的模型修改实现。科研工作中使用此功能时，应按照 calorine 开发者的要求引用：</p>
 <p>E. Lindgren, J. M. Rahm, E. Fransson, F. Eriksson, N. Österbacka, Z. Fan, and

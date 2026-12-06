@@ -184,7 +184,6 @@ See [CONTRIBUTING.md](../CONTRIBUTING.md) for detailed contribution guidelines.
 Different scripts have varying dependencies. Common requirements include:
 - **Python 3.x** with packages: `numpy`, `matplotlib`, `ase`
 - **Optional for specific tools**: `NepTrain`, `calorine`, `dpdata`
-- **Deprecated compatibility**: PyNEP-based sampling is still kept, but only through `gpumdkit.sh -pynep`; function 203 with NepTrain is preferred in the interactive menu.
 
 Check individual subdirectory READMEs for specific requirements.
 

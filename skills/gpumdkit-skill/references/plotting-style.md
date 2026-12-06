@@ -64,6 +64,7 @@ A few scripts keep their earlier look on purpose, for example `plt_xrd`, `plt_pa
 ## Review Checklist
 
 - The plot matches a neighboring GPUMDkit workflow rather than introducing an unrelated house style.
+- Every Matplotlib entry point (including `plt_scripts`, analyzers, calculators, sampling scripts, and delegated plot wrappers) sets `font.sans-serif` with `Arial` first (`["Arial", "DejaVu Sans", "Liberation Sans"]`) without platform-specific reordering.
 - Color, marker, line, and alpha choices encode a documented distinction.
 - Labels include quantities and units; legends are concise and do not obscure data.
 - Identity, zero, fit, and uncertainty elements are visually distinguishable from observations.

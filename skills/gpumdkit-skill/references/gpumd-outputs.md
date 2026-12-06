@@ -14,12 +14,12 @@ Use this self-contained reference to select outputs, estimate storage, and preve
 
 | Keyword | Current signature | Output | Behavior |
 |---|---|---|---|
-| `dump_xyz` | `dump_xyz <interval> <filename> [group <grouping_method> <group_id>] [precision <single\|double>] {<property> ...}` | User filename(s) | Appends extended XYZ frames; a filename ending in `*` writes one file per frame; precision defaults to single |
+| `dump_xyz` | `dump_xyz <interval> <filename> [group <grouping_method> <group_id>] [precision <single\|double>] [split <frames_per_file>] {<property> ...}` | User filename(s) | Appends extended XYZ frames; a filename ending in `*` writes one file per frame (cannot be combined with `split`); `split` *(post-5.9.1 dev)* writes numbered files and skips existing numbered files on restart; precision defaults to single |
 | `dump_netcdf` | `dump_netcdf <interval> <filename> [{<optional_args> ...}]` | User NetCDF filename | Requires the NetCDF package; positions are always written; optional arguments include properties, `group`, `precision <single\|double>`, and `compression none\|deflate [<level>]` |
 | `dump_restart` | `dump_restart <interval>` | `restart.xyz` | Overwrites latest restart state; interval should be close to total run length (e.g. write once at the end or a few times) |
 | `dump_beads` | no parameters | `beads_dump_<k>.xyz` | PIMD bead data only |
 
-`dump_xyz` always includes wrapped positions. Optional properties currently include `mass`, `velocity`, `force`, `potential`, `virial`, `charge`, `bec`, `group_labels`, and `unwrapped_position`. Without `group`, it writes the whole system; with `group`, it restricts output to the selected group. A filename ending in `*` produces one file per frame.
+`dump_xyz` always includes wrapped positions unless `unwrapped_position_only` *(post-5.9.1 dev)* is specified. Optional properties include `mass`, `velocity`, `force`, `potential`, `virial`, `charge`, `bec`, `group_labels`, and `unwrapped_position`, plus post-5.9.1 dev additions `spin`, `mforce`, and `unwrapped_position_only` (mutually exclusive with `unwrapped_position`). Without `group`, it writes the whole system; with `group`, it restricts output to the selected group. A filename ending in `*` produces one file per frame and cannot be combined with `split`.
 
 ## Legacy dump keywords (GPUMD before 5.7 only)
 
@@ -77,6 +77,8 @@ dump_observer <observe|average> <interval_thermo> <interval_exyz> <has_velocity>
 | `hac.out`, `kappa.out`, `shc.out` | transport computes | Append |
 | `msd.out`, `sdc.out`, `ic.out` | diffusion computes | Append |
 | `rdf.out`, `adf.out`, `angular_rdf.out` | structure computes | Append |
+| `cmass.out`, `xrd.out`, `sro.out` | `compute_cmass`, `compute_xrd`, `compute_sro` *(post-5.9.1 dev)* | Append |
+| `hessian.out` | `compute_hessian` *(post-5.9.1 dev)* | Overwrite |
 | `mcmd.out` | `mc` | Append |
 | `elastic.out`, `cohesive.out`, `D.out`, `omega2.out` | immediate/static computes | Check matching page; commonly overwrite |
 | `extrapolation_dump.xyz` | `compute_extrapolation` | Append |

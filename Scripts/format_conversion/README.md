@@ -356,7 +356,7 @@ gpumdkit.sh -xdat2exyz XDATCAR dump.xyz
 
 ---
 
-This script converts a LAMMPS text dump (all frames) or data file (one structure, `units metal`) to `extxyz`. Compressed inputs (`.gz`, `.bz2`, `.xz`) are detected automatically. For data files the box origin is moved to zero, atoms are wrapped into the cell, and velocities (Å/fs), masses, and charges are kept when present.
+This script converts a LAMMPS text dump (all frames) or data file (one structure, `units metal`) to `extxyz`. Compressed inputs (`.gz`, `.bz2`, `.xz`) are detected automatically. For text dumps, only atomic coordinates and cell vectors are kept (calculator placeholders and non-structural columns such as forces, velocities, charges, or custom fields are stripped). For data files the box origin is moved to zero, atoms are wrapped into the cell, and velocities (Å/fs), masses, and charges are kept when present.
 
 #### Usage
 

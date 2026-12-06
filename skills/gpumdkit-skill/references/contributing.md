@@ -458,7 +458,7 @@ Preserve these conventions when maintaining existing scripts.
 | Unify `-plt` "save" argument position | Different scripts have different arg counts; keep flexible |
 | Unify DPI across existing plots | Preserve each script's display/save DPI; new plots use 150 DPI for display and at least 300 DPI for saved figures |
 | Change `exit` → `return` in workflow sourced scripts | Keep as-is |
-| Add `-filter_value` / `-filter_range` / `-get_volume` / `-re_atoms` to the help table | Intentionally undocumented |
+| Add `-filter_value` / `-filter_range` / `-get_volume` to the help table | Intentionally undocumented |
 | Make interactive mode loop back to menu after one function | Keeps shots single-shot; designed this way |
 | Add color/ANSI escape codes | User explicitly rejected; keep monochrome |
 | Add debug examples to every tutorial page | Unnecessary; keep tutorials lean |
@@ -466,7 +466,7 @@ Preserve these conventions when maintaining existing scripts.
 | Add standalone troubleshooting pages | Keep troubleshooting guidance within the relevant module |
 | Add `des_compare` to CLI | Script exists but maintainer chose not to wire it |
 | Keep `__pycache__` after debugging | Prefer a non-writing syntax check; if a cache is created, remove the exact recorded cache path before handoff |
-| Add `-get_volume` / `-re_atoms` to completion.sh | Intentionally excluded from completion and help table |
+| Add `-get_volume` to completion.sh | Intentionally excluded from completion and help table |
 | Modify logic in plt_scripts | Unless explicitly requested, only cosmetic/formatting changes to plotting scripts |
 
 ### macOS / Cross-Platform Notes

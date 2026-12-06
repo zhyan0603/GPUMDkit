@@ -48,7 +48,7 @@ gpumdkit.sh -plt -h               # 绘图帮助
 gpumdkit.sh -calc -h              # 计算器帮助
 ```
 
-对于由 Python 脚本实现的命令，详细用法、类型转换、文件检查和错误信息通常由目标脚本负责，可通过 `-h` 查看。`gpumdkit.sh` 主要转发参数；`-plt`、`-calc` 等大型分发入口提供模块级帮助。`-pynep`、`-time` 等旧式 Shell/菜单入口不一定支持同样的逐命令帮助方式，应查阅模块参考或实际交互提示，不要默认它们支持 `-h`。
+对于由 Python 脚本实现的命令，详细用法、类型转换、文件检查和错误信息通常由目标脚本负责，可通过 `-h` 查看。`gpumdkit.sh` 主要转发参数；`-plt`、`-calc` 等大型分发入口提供模块级帮助。`-time` 等旧式 Shell/菜单入口不一定支持同样的逐命令帮助方式，应查阅模块参考或实际交互提示，不要默认它们支持 `-h`。
 
 ## 模块概览
 
@@ -69,7 +69,7 @@ gpumdkit.sh -calc -h              # 计算器帮助
 | `gpumdkit.sh -doctor` | 检查配置路径、Python/Bash 版本以及常用或特定功能所需的 Python 软件包；缺少可选包不影响无关功能 |
 | `gpumdkit.sh -skill` | 打印规范的 Skill 路径和跨客户端安装提示 |
 | `gpumdkit.sh -time <gpumd\|wpe\|nep\|gnep>` | 监控 GPUMD、WPE、NEP 或 GNEP 进度 |
-| `gpumdkit.sh -nep_modifier [nep.txt] [nep.restart\|-] [nep.in\|-]` | 通过 calorine 检查和修改 NEP4 模型；保留源文件，扩展、缩减和添加元素需要匹配的 restart 数据及用户明确的科学选择 |
+| `gpumdkit.sh -nep_modifier [nep.txt] [nep.restart\|-] [nep.in\|-]` | 通过 `calorine >= 4.0` 检查和修改 NEP4 模型；保留源文件，扩展、缩减和添加元素需要匹配的 restart 数据及用户明确的科学选择 |
 | `gpumdkit.sh -clean` | 从当前目录中删除生成的/多余的文件；运行前预览清理实现并获得明确删除批准 |
 | `gpumdkit.sh -update` | 运行 GPUMDkit 的网络自更新；先检查工作区变更并获得明确更新授权 |
 

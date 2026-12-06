@@ -12,9 +12,8 @@
 | Method | Menu | Description |
 |--------|------|-------------|
 | Uniform/Random | 201 | Select evenly spaced or random frames |
-| PyNEP notice | 202 | Prints a notice only; run PyNEP through `gpumdkit.sh -pynep` |
-| FPS by PyNEP | `-pynep` | Farthest point sampling (deprecated compatibility entry) |
-| FPS by NepTrain | 203 | Farthest point sampling (preferred) |
+| Frame Range | 202 / `-frame_range` | Extract a contiguous fractional range of frames |
+| FPS by NepTrain | 203 | Farthest point sampling |
 | Perturbation | 204 | Generate perturbed structures |
 | Force Deviation | 205 | Select high-force-deviation structures |
 | Train/Test Split | 206 | Split extxyz data using uniform, random, or NepTrain FPS selection |
@@ -45,9 +44,19 @@ python ${GPUMDkit_path}/Scripts/sample_structures/sample_structures.py dump.xyz 
 - **Random**: Uses `numpy.random.choice` to select random indices without replacement
 - If more frames are requested than are available (after skipping), all available frames are written once and a note is printed
 
+### Extract Frames by Range
+
+```bash
+# Interactive mode: 2) Sample Structures -> 202
+gpumdkit.sh
+
+# Direct CLI entry
+gpumdkit.sh -frame_range dump.xyz 0.2 0.5
+```
+
 ### Farthest Point Sampling (FPS)
 
-#### Using NepTrain (Preferred)
+#### Using NepTrain
 
 ```bash
 # Interactive mode
@@ -76,16 +85,6 @@ uses one native OpenMP thread, and returns results in input frame order.
 **Algorithm**: Farthest Point Sampling using NEP descriptors (mean descriptor per structure)
 
 **Citation**: Chen et al., Comput. Phys. Commun., 2025, 317, 109859
-
-#### Using PyNEP (Deprecated)
-
-```bash
-# GPUMDkit entry
-gpumdkit.sh -pynep
-
-# Note: PyNEP package is no longer actively maintained
-# Use NepTrain (method 203) instead
-```
 
 ### Structure Perturbation
 
@@ -247,23 +246,13 @@ python ${GPUMDkit_path}/Scripts/sample_structures/perturb_structure.py POSCAR <p
 # 4. Add to training set
 ```
 
-### PyNEP Compatibility Path
-
-```bash
-# gpumdkit.sh -pynep calls the parallel PyNEP compatibility script.
-gpumdkit.sh -pynep
-
-# Example input after launching:
-dump.xyz train.xyz nep.txt 8
-```
-
 ## Dependencies
 
 | Method | Required Packages |
 |--------|------------------|
 | Uniform/Random | `numpy`, `ase` |
+| Frame Range | `ase` |
 | FPS (NepTrain) | `numpy`, `ase`, `matplotlib`, `scikit-learn`, `scipy`, `NepTrain` |
-| FPS (PyNEP) | `numpy`, `ase`, `matplotlib`, `scikit-learn`, `pynep` |
 | Perturbation | `dpdata`; ASE is optional for minimum-distance report statistics |
 | Force Deviation | `numpy`, `ase` |
 | Train/Test Split (Uniform/Random) | `numpy`, `ase` |
@@ -278,11 +267,10 @@ pip install neptrain  # For FPS by NepTrain
 ## Notes
 
 1. **FPS for diversity**: Farthest Point Sampling usually gives more structural diversity than uniform/random selection, but whether to use it depends on the purpose of the data
-2. **NepTrain over PyNEP**: NepTrain is actively maintained; PyNEP is deprecated
-3. **Filter before sampling**: Remove unphysical structures (too close, too large) first
-4. **Frame ranges use fractions**: `-frame_range` uses start/end fractions between 0.0 and 1.0
-5. **Output formats**: Sampling outputs are extxyz, except perturbation (204), which writes `POSCAR_*.vasp`
-6. **Split selection targets the test set**: Function 206 selects test frames;
+2. **Filter before sampling**: Remove unphysical structures (too close, too large) first
+3. **Frame ranges use fractions**: `-frame_range` uses start/end fractions between 0.0 and 1.0
+4. **Output formats**: Sampling outputs are extxyz, except perturbation (204), which writes `POSCAR_*.vasp`
+5. **Split selection targets the test set**: Function 206 selects test frames;
    every unselected frame is written to the training set
 
 ## Detailed Documentation

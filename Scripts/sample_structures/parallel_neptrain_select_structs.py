@@ -212,6 +212,10 @@ def main():
         import numpy as np
         from ase.io import read, write
         import matplotlib.pyplot as plt
+        plt.rcParams.update({
+            "font.family": "sans-serif",
+            "font.sans-serif": ["Arial", "DejaVu Sans", "Liberation Sans"],
+        })
         from sklearn.decomposition import PCA
         from scipy.spatial.distance import cdist
     except ImportError:
@@ -256,6 +260,9 @@ def main():
             sys.exit(1)
         if min_select < 1 or max_select < min_select:
             print(" Error: min_select must be >= 1 and max_select must be >= min_select.")
+            sys.exit(1)
+        if max_select > len(sampledata):
+            print(f" Error: max_select ({max_select}) exceeds the number of candidate structures ({len(sampledata)}).")
             sys.exit(1)
     else:
         print(" Error: selection method must be 1 or 2.")

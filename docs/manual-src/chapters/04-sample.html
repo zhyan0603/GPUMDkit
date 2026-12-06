@@ -14,10 +14,16 @@
 <p class="l-zh">从轨迹中快速选帧，可跳过开头的若干帧。</p>
 <div class="mc-cmd"><code>dump.xyz uniform 50</code><button class="copy-btn" data-copy="dump.xyz uniform 50" aria-label="Copy"><svg class="cp"><use href="#i-copy"/></svg><svg class="ok"><use href="#i-check"/></svg></button></div></div>
 <div class="mcard">
+<div class="mc-top"><span class="mc-id">202</span>
+<h4><span class="l-en">Extract frames by range</span><span class="l-zh">按范围提取帧</span></h4></div>
+<p class="l-en">Extract a contiguous fraction of frames (e.g. 0.2 to 0.5) from an extxyz trajectory.</p>
+<p class="l-zh">按起止比例（如 0.2 到 0.5）从 extxyz 轨迹中提取连续区间的帧。</p>
+<div class="mc-cmd"><code>gpumdkit.sh -frame_range dump.xyz 0.2 0.5</code><button class="copy-btn" data-copy="gpumdkit.sh -frame_range dump.xyz 0.2 0.5" aria-label="Copy"><svg class="cp"><use href="#i-copy"/></svg><svg class="ok"><use href="#i-check"/></svg></button></div></div>
+<div class="mcard">
 <div class="mc-top"><span class="mc-id">203</span>
 <h4><span class="l-en">Farthest-point (FPS)</span><span class="l-zh">最远点采样（FPS）</span></h4></div>
-<p class="l-en">Descriptor-based FPS with NepTrain. The preferred way to build a diverse set.</p>
-<p class="l-zh">基于 NepTrain 描述符的 FPS，是构建多样性数据集的首选。</p></div>
+<p class="l-en">Descriptor-based FPS with NepTrain to build a diverse training set.</p>
+<p class="l-zh">基于 NepTrain 描述符的 FPS，用于构建多样性训练集。</p></div>
 <div class="mcard">
 <div class="mc-top"><span class="mc-id">204</span>
 <h4><span class="l-en">Perturb</span><span class="l-zh">结构微扰</span></h4></div>
@@ -32,13 +38,7 @@
 <div class="mc-top"><span class="mc-id">206</span>
 <h4><span class="l-en">Train / test split</span><span class="l-zh">训练 / 测试集划分</span></h4></div>
 <p class="l-en">Inspect and split an extxyz dataset by uniform, random or FPS selection.</p>
-<p class="l-zh">检查并按均匀、随机或 FPS 方式划分 extxyz 数据集。</p></div>
-<div class="mcard">
-<div class="mc-top"><span class="mc-id">-pynep</span>
-<h4><span class="l-en">PyNEP (deprecated)</span><span class="l-zh">PyNEP（已弃用）</span></h4></div>
-<p class="l-en">Kept for older workflows; use 203 instead.</p>
-<p class="l-zh">为兼容旧流程保留，请改用 203。</p>
-<div class="mc-cmd"><code>gpumdkit.sh -pynep</code><button class="copy-btn" data-copy="gpumdkit.sh -pynep" aria-label="Copy"><svg class="cp"><use href="#i-copy"/></svg><svg class="ok"><use href="#i-check"/></svg></button></div></div></div>
+<p class="l-zh">检查并按均匀、随机或 FPS 方式划分 extxyz 数据集。</p></div></div>
 <h3 id="filter"><span class="l-en">Clean before you select</span><span class="l-zh">挑选之前先清理</span></h3>
 <p class="l-en">Check distances first, then filter. <code class="inline">-min_dist_pbc</code> only reports; the <code class="inline">-filter_*</code> commands remove structures and write a new file.</p>
 <p class="l-zh">先检查距离，再做过滤。<code class="inline">-min_dist_pbc</code> 只做报告；<code class="inline">-filter_*</code> 系列会删除结构并写出新文件。</p>

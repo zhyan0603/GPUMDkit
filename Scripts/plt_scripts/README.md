@@ -85,7 +85,7 @@ Generates density-based parity plots for NEP training results (energy, forces,
 stress or virial), which are useful for large datasets. Stress is preferred
 when both tensor files exist.
 
-**Input File:** `*_train.out` (energy/force/stress/virial outputs of NEP training)
+**Input Files:** `loss.out` and `*_train.out` (energy/force/stress/virial outputs of NEP training)
 
 **Usage:**
 

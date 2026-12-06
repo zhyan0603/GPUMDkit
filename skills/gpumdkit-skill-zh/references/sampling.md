@@ -12,9 +12,8 @@
 | 方法 | 菜单/入口 | 用途 |
 |---|---|---|
 | 均匀/随机采样 | 201 | 从轨迹中等间隔或随机抽取结构 |
-| PyNEP 提示 | 202 | 仅显示迁移提示；如需兼容入口，使用 `gpumdkit.sh -pynep` |
-| PyNEP FPS | `-pynep` | 最远点采样的旧兼容入口，已弃用 |
-| NepTrain FPS | 203 | 基于描述符的最远点采样，推荐使用 |
+| 按范围提取帧 | 202 / `-frame_range` | 按起止比例提取连续区间的帧 |
+| NepTrain FPS | 203 | 基于描述符的最远点采样 |
 | 结构扰动 | 204 | 从已有结构生成扰动构型 |
 | 力偏差筛选 | 205 | 从主动学习输出中挑选高力偏差结构 |
 | 训练集/测试集划分 | 206 | 使用均匀、随机或 NepTrain FPS 方法划分 extxyz 数据集 |
@@ -45,9 +44,19 @@ python ${GPUMDkit_path}/Scripts/sample_structures/sample_structures.py dump.xyz 
 - **Random**：通过 `numpy.random.choice` 无放回随机抽样。
 - 请求的帧数超过可用帧数（跳过之后）时，脚本将全部可用帧各写出一次并给出提示。
 
+### 按范围提取帧
+
+```bash
+# 交互模式：2) Sample Structures -> 202
+gpumdkit.sh
+
+# 直接命令行入口
+gpumdkit.sh -frame_range dump.xyz 0.2 0.5
+```
+
 ### 最远点采样（FPS）
 
-#### NepTrain 版本（推荐）
+#### NepTrain 版本
 
 ```bash
 # 交互模式：2) Sample Structures -> 203
@@ -77,14 +86,6 @@ python ${GPUMDkit_path}/Scripts/sample_structures/parallel_neptrain_select_struc
 算法使用 NepTrain 计算逐原子 NEP 描述符，并以每个结构的平均描述符进行 FPS。
 
 使用此功能时建议引用：Chen et al., *Comput. Phys. Commun.* 317, 109859 (2025)。
-
-#### PyNEP 版本（已弃用）
-
-```bash
-gpumdkit.sh -pynep
-```
-
-PyNEP 已不再积极维护。新任务应优先使用功能 203；`-pynep` 仅用于兼容既有流程。
 
 ### 结构扰动
 
@@ -210,23 +211,13 @@ python ${GPUMDkit_path}/Scripts/sample_structures/perturb_structure.py POSCAR <p
 
 扰动数量和幅度需由用户确认。在进行 DFT 之前，应检查扰动结构的最小原子间距和晶胞是否合理。
 
-### PyNEP 兼容入口
-
-```bash
-# gpumdkit.sh -pynep 调用并行 PyNEP 兼容脚本
-gpumdkit.sh -pynep
-
-# 启动后的输入示例
-dump.xyz train.xyz nep.txt 8
-```
-
 ## 依赖
 
 | 方法 | Python 依赖 |
 |---|---|
 | 均匀/随机采样 | `numpy`、`ase` |
+| 按范围提取帧 | `ase` |
 | NepTrain FPS | `numpy`、`ase`、`matplotlib`、`scikit-learn`、`scipy`、`NepTrain` |
-| PyNEP FPS | `numpy`、`ase`、`matplotlib`、`scikit-learn`、`pynep` |
 | 结构扰动 | `dpdata`；最短距离报告统计可选使用 ASE |
 | 力偏差筛选 | `numpy`、`ase` |
 | 训练集/测试集划分（Uniform/Random） | `numpy`、`ase` |
@@ -240,11 +231,10 @@ pip install neptrain
 ## 注意事项
 
 1. FPS 通常更适合追求结构多样性的任务，但是否采用仍取决于数据用途。
-2. 新流程优先使用 NepTrain；PyNEP 入口仅为兼容旧流程保留。
-3. 采样前先检查并筛除原子距离过短、晶胞异常等非物理结构。
-4. `-frame_range` 的参数是轨迹比例，不是帧编号。
-5. 除扰动（204）输出 `POSCAR_*.vasp` 外，本模块的采样输出均为 extxyz 格式。
-6. 功能 206 选择的是测试集结构；所有未被选中的结构写入训练集。
+2. 采样前先检查并筛除原子距离过短、晶胞异常等非物理结构。
+3. `-frame_range` 的参数是轨迹比例，不是帧编号。
+4. 除扰动（204）输出 `POSCAR_*.vasp` 外，本模块的采样输出均为 extxyz 格式。
+5. 功能 206 选择的是测试集结构；所有未被选中的结构写入训练集。
 
 ## 用户教程
 

@@ -1,25 +1,25 @@
 # === User Configuration Section: Only modify these variables ===
 VERSION="1.6.0"
-RELEASE_DATE="2026-11-17"
+RELEASE_DATE="2026-11-19"
 HOME_PAGE="https://gpumdkit.cn"
 CONTACT="yanzihan@westlake.edu.cn"
 
 # New features (one per line, in an array; keep at most the five newest entries)
 NEW_FEATURES=(
+    "replace interactive menu 202 with frame range extraction (frame_range.py), upgrade -nep_modifier to calorine >= 4.0, and remove deprecated PyNEP and -re_atoms entries"
     "complete file and directory names with Tab for every argument, add wpe to menu 701 and -time completion, and list the calculator types after an unknown -calc type"
     "add ABACUS SCF batch pretreatment from extxyz (menu 301 -> 3), writing STRU files from one basis directory with a unique .upf and .orb per element"
     "convert legacy xyz.in to model.xyz automatically for EMD, NEMD, and HNEMD post-processing"
     "add optional --quantum SHC correction to NEMD and HNEMD while retaining classical spectra"
-    "convert LAMMPS data files, including compressed ones, with -lmp2exyz"
 )
 
 # Bug fixes (one per line, in an array; keep at most the five newest entries)
 BUG_FIXES=(
+    "fix active-learning prediction mode overwrite, singular force cleanup, force_errors first-row skip, Web console plt_sigma prompt and stdin handling, zero-frame checks in out2exyz/frame_range/prediction_dpa, fixed-group minimization convergence/fmax reporting, directional Arrhenius per-axis fitting, and Arial font priority"
+    "fix Co/Co3+ XRD scattering factor lookup, density-plot R^2 argument order, NepTrain FPS duplicate selection, DPA prediction stress sign and virial sentinel RMSE filtering, extxyz-only validation and NEP species ordering in fixed-group minimization, placeholder calculator stripping in LAMMPS dump conversion, and -nep_modifier export of architecture and charge-flip settings, and propagate sampling failures from menus 201 and 203"
     "read force and forces extxyz fields in range analysis and value filtering, and convert ABACUS SCF and MD with Python in menu 104, preserving the Cartesian axes, skipping explicitly unconverged SCF runs, and reading force tables with or without a column header"
     "use unwrapped_position for -calc msd when present and otherwise always apply minimum-image unwrapping along periodic axes, and respect periodic axes in distance tools"
     "keep batch MD outputs isolated, reject ambiguous inputs, protect POSCAR files, and convert rotated or left-handed cells consistently for LAMMPS"
-    "validate Web console requests and make clean prompts, menu validation, filename completion, and timestamp formatting safer"
-    "preserve frames without stress in outlier screening (stress threshold optional), correct CP2K cell templates and MTP virials, handle ABACUS paths and optional settings, and report when active learning skips minimum-distance filtering because there are no atom pairs"
 )
 
 # === Formatted Output Logic ===

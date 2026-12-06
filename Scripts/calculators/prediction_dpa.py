@@ -240,35 +240,38 @@ def main() -> None:
         force_rows.append(np.column_stack((pred_force, frame["forces"])))
 
         target_virial = frame["virial"]
-        if target_virial is None:
-            target_virial = np.full((3, 3), -1.0e6, dtype=np.float64)
         pred_virial_voigt = _voigt(pred_virial)
-        target_virial_voigt = _voigt(target_virial)
-        virial_rows.append(
-            np.concatenate(
-                (pred_virial_voigt / frame["natoms"], target_virial_voigt / frame["natoms"])
-            )
-        )
-
         volume = abs(float(np.linalg.det(frame["cell"])))
         if volume <= 0.0:
             raise ValueError(f"Frame {frame['index']} has non-positive cell volume")
+
+        if target_virial is None:
+            target_virial_row = np.full(6, -1.0e6, dtype=np.float64)
+            target_stress_row = np.full(6, -1.0e6, dtype=np.float64)
+        else:
+            target_virial_voigt = _voigt(target_virial)
+            target_virial_row = target_virial_voigt / frame["natoms"]
+            # NEP stress and virial share the same sign: stress = virial / volume.
+            target_stress_row = target_virial_voigt * EV_PER_A3_TO_GPA / volume
+            virial_errors.append(pred_virial_voigt / frame["natoms"] - target_virial_row)
+
+        virial_rows.append(
+            np.concatenate((pred_virial_voigt / frame["natoms"], target_virial_row))
+        )
         stress_rows.append(
-            np.concatenate(
-                (
-                    -pred_virial_voigt * EV_PER_A3_TO_GPA / volume,
-                    -target_virial_voigt * EV_PER_A3_TO_GPA / volume,
-                )
-            )
+            np.concatenate((pred_virial_voigt * EV_PER_A3_TO_GPA / volume, target_stress_row))
         )
 
         energy_errors.append(pred_energy / frame["natoms"] - target_energy / frame["natoms"])
         force_errors.append((pred_force - frame["forces"]).reshape(-1))
-        virial_errors.append(pred_virial_voigt / frame["natoms"] - target_virial_voigt / frame["natoms"])
         nframes += 1
         natoms_total += frame["natoms"]
         if nframes % 100 == 0:
             print(f" predicted {nframes} frames ({natoms_total} atoms)")
+
+    if nframes == 0:
+        print(" Error: no structures found in input; prediction files were not written.")
+        sys.exit(1)
 
     output_dir = Path.cwd()
     _write(output_dir / "energy_train.out", energy_rows)

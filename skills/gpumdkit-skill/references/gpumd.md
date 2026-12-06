@@ -74,6 +74,7 @@ After execution:
 - HNEMD requires temperature control; use Nose-Hoover chain and do not use Langevin for this purpose.
 - `compute_hac` belongs in the EMD production run; it is not a one-step post-processing command for prior `compute ... jp jk` data.
 - Many keywords are run-scoped and do not propagate. Reissue ensembles, computes, dumps, constraints, deformations, and driving controls for each `run` block unless their bundled entry explicitly says otherwise.
+- `compute_cmass`, `compute_hessian`, `compute_xrd`, `compute_sro`, and the `dump_xyz` options `split`, `spin`, `mforce`, and `unwrapped_position_only` are development additions introduced after GPUMD 5.9.1 (pre-6.0); verify that the target GPUMD executable supports them before generating `run.in`.
 
 ## Sources and version scope
 

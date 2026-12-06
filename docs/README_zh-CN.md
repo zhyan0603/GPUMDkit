@@ -191,8 +191,7 @@ gpumdkit.sh -h
  | -min_dist     Min distance (no PBC)           | -min_dist_pbc      Min distance with PBC              |
  | -filter_dist  Filter by min_dist (no PBC)     | -filter_dist_pbc   Filter by min_dist (PBC)           |
  | -pda          Probability density analysis    | -filter_box        Filter by box-edge length          |
- | -pynep        Deprecated PyNEP sampling       | -nep_modifier      Modify NEP model interactively     |
- | -shift_energy Interactive energy shift        |                                                       |
+ | -shift_energy Interactive energy shift        | -nep_modifier      Modify NEP model interactively     |
  +-------------------------------------------------------------------------------------------------------+
  | Python option help: gpumdkit.sh -<option> -h    Plot list: gpumdkit.sh -plt -h                        |
  +-------------------------------------------------------------------------------------------------------+

@@ -26,7 +26,6 @@ format	-clean_xyz	gpumdkit.sh -clean_xyz <input.xyz> <output.xyz>	Remove extra p
 format	-frame_range	gpumdkit.sh -frame_range <input.xyz> <start_frac> <end_frac>	Extract frames by fractional range	按比例范围提取帧	stable
 format	-dp2xyz	gpumdkit.sh -dp2xyz <input_dir/> [output.xyz]	Convert DeepMD npy datasets to extxyz	将 DeepMD npy 数据集转换为 extxyz	stable
 format	-xyz2dp	gpumdkit.sh -xyz2dp <input.xyz> <element...>	Convert labeled extxyz to DeepMD npy data (prompts for the arguments if omitted)	将带标签的 extxyz 转换为 DeepMD npy 数据（省略参数时交互询问）	stable
-sampling	-pynep	gpumdkit.sh -pynep	Run PyNEP FPS sampling	运行 PyNEP FPS 采样	deprecated
 calc	-calc ionic-cond	gpumdkit.sh -calc ionic-cond <element> <charge>	Calculate ionic conductivity	计算离子电导率	stable
 calc	-calc nep	gpumdkit.sh -calc nep <input.xyz> <output.xyz> <nep.txt>	Predict properties with a NEP model	使用 NEP 模型预测性质	stable
 calc	-prediction	gpumdkit.sh -prediction <input.xyz> <nep.txt> [workers]	Write NEP-compatible energy, force, stress, and virial prediction files	写入 NEP 格式的能量、力、应力和 virial 预测文件	stable

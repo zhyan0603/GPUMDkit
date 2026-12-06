@@ -439,7 +439,7 @@ Python：`print(" Error: <message>."); sys.exit(1)` — 相同格式，之后始
 | 统一 `-plt` "save" 参数位置 | 不同脚本有不同参数数量；保持灵活 |
 | 统一现有绘图的 DPI | 保留各脚本的显示和保存 DPI；新增图显示使用 150 DPI，保存不低于 300 DPI |
 | 将工作流 sourced 脚本中的 `exit` 改为 `return` | 保持现状 |
-| 将 `-filter_value` / `-filter_range` / `-get_volume` / `-re_atoms` 添加到帮助表 | 刻意不记录 |
+| 将 `-filter_value` / `-filter_range` / `-get_volume` 添加到帮助表 | 刻意不记录 |
 | 使交互模式在一个功能后循环回菜单 | 保持单次执行；按此设计 |
 | 添加颜色/ANSI 转义码 | 用户明确拒绝；保持单色 |
 | 在每个教程页面添加调试示例 | 不必要；保持教程精简 |
@@ -447,7 +447,7 @@ Python：`print(" Error: <message>."); sys.exit(1)` — 相同格式，之后始
 | 新增独立故障排除页面 | 将故障排除说明放在相关模块中 |
 | 将 `des_compare` 添加到 CLI | 脚本存在但维护者选择不接入 |
 | 调试后保留 `__pycache__` | 优先使用不写缓存的语法检查；如果产生缓存，交付前删除已记录的具体缓存路径 |
-| 将 `-get_volume` / `-re_atoms` 添加到 completion.sh | 刻意从补全和帮助表中排除 |
+| 将 `-get_volume` 添加到 completion.sh | 刻意从补全和帮助表中排除 |
 | 修改 plt_scripts 中的逻辑 | 除非明确请求，否则仅对绘图脚本进行外观/格式更改 |
 
 ### macOS / 跨平台注意事项

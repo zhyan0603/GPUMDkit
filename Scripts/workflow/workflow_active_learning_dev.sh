@@ -11,15 +11,15 @@ cd $SLURM_SUBMIT_DIR
 # It is recommended that you copy it to another path,
 # otherwise there will be code conflicts when use 'git pull' command to update GPUMDkit.
 source "${GPUMDkit_path}/Scripts/workflow/submit_template.sh"
-python_pynep=python  # python executable for deprecated pynep branch if needed
 
 work_dir=${PWD}  # work directory
 prefix_name=LiF_iter01  # prefix name for this workflow, used for the scf calculations
 min_dist=1.4    # minimum distance between two atoms
 box_limit=13    # box limit for the simulation box
 max_fp_num=50   # maximum number of single point calculations
-sample_method=pynep  # sampling method 'uniform' 'random' 'pynep'
-pynep_sample_dist=0.01  # distance for pynep sampling
+sample_method=neptrain  # sampling method 'uniform' 'random' 'neptrain'
+neptrain_sample_dist=0.01  # minimum descriptor distance for neptrain FPS sampling
+neptrain_threads=1  # CPU worker threads for neptrain descriptor calculation
 
 # print some info
 echo "********************************************" 
@@ -115,31 +115,33 @@ fi
 case $sample_method in
     "uniform")
         echo "$(date +"%Y-%m-%d %H:%M:%S")" "Performing uniform sampling..."
-        (echo 2; echo 201; echo "filtered_by_box.xyz ${sample_method} ${max_fp_num}") | gpumdkit.sh >> /dev/null
-        mv sampled_structures.xyz selected.xyz
+        (echo 2; echo 201; echo "filtered_by_box.xyz ${sample_method} ${max_fp_num}") | gpumdkit.sh >> /dev/null || exit 1
+        mv sampled_structures.xyz selected.xyz || exit 1
         selected_struct_num=$(grep -c Lat selected.xyz)
         ;;
     "random")
         echo "$(date +"%Y-%m-%d %H:%M:%S")" "Performing random sampling..."
-        (echo 2; echo 201; echo "filtered_by_box.xyz ${sample_method} ${max_fp_num}") | gpumdkit.sh >> /dev/null
-        mv sampled_structures.xyz selected.xyz
+        (echo 2; echo 201; echo "filtered_by_box.xyz ${sample_method} ${max_fp_num}") | gpumdkit.sh >> /dev/null || exit 1
+        mv sampled_structures.xyz selected.xyz || exit 1
         selected_struct_num=$(grep -c Lat selected.xyz)
         ;;
-    "pynep")
-        echo "$(date +"%Y-%m-%d %H:%M:%S")" "Performing pynep sampling..."
-        # This function still needs to be improved in the future. 
-        (echo "filtered_by_box.xyz train.xyz nep.txt 1"; echo 1; echo ${pynep_sample_dist}) | gpumdkit.sh -pynep >> /dev/null
-        #${python_pynep} ${GPUMDkit_path}/Scripts/sample_structures/pynep_select_structs.py filtered_by_box.xyz train.xyz nep.txt ${pynep_sample_dist}
+    "neptrain")
+        echo "$(date +"%Y-%m-%d %H:%M:%S")" "Performing neptrain FPS sampling..."
+        (echo 1; echo "${neptrain_sample_dist}") | python "${GPUMDkit_path}/Scripts/sample_structures/parallel_neptrain_select_structs.py" filtered_by_box.xyz train.xyz nep.txt "${neptrain_threads}" >> /dev/null || exit 1
+        if [ ! -s selected.xyz ]; then
+            echo "Error: neptrain sampling did not produce selected.xyz."
+            exit 1
+        fi
         # Check the number of structures in selected.xyz
         selected_struct_num=$(grep -c Lat selected.xyz)
-        if [ $selected_struct_num -gt $max_fp_num ]; then
-            (echo 2; echo 201; echo "selected.xyz uniform ${max_fp_num}") | gpumdkit.sh >> /dev/null
-            mv sampled_structures.xyz selected.xyz
+        if [ "$selected_struct_num" -gt "$max_fp_num" ]; then
+            (echo 2; echo 201; echo "selected.xyz uniform ${max_fp_num}") | gpumdkit.sh >> /dev/null || exit 1
+            mv sampled_structures.xyz selected.xyz || exit 1
         fi
         selected_struct_num=$(grep -c Lat selected.xyz)
         ;;
     *)
-        echo "Invalid sample_method value. Please choose 'uniform', 'random', or 'pynep'." 
+        echo "Invalid sample_method value. Please choose 'uniform', 'random', or 'neptrain'."
         exit 1
         ;;
 esac
@@ -193,13 +195,12 @@ echo "---------------------------------------"
 cd NEPdataset
 mkdir prediction
 cd prediction
-ln -s ${work_dir}/common/nep.txt .
+cp ${work_dir}/common/nep.txt .
 ln -s ../train.xyz ./train.xyz
 cp ${work_dir}/common/nep.in .
 
-if ! grep -q "prediction" nep.in; then
-    echo "prediction 1" >> nep.in
-fi
+awk '!/^[[:space:]]*prediction([[:space:]]|$)/' nep.in > nep.in.tmp && mv nep.in.tmp nep.in
+echo "prediction 1" >> nep.in
 
 submit_nep_prediction
 sbatch --wait submit.slurm || exit 1

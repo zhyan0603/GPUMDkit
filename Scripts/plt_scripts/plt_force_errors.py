@@ -52,8 +52,11 @@ F_COLOR = 'C2'      # force magnitude error
 THETA_COLOR = 'C1'  # force direction error
 PT_STYLE = dict(marker='o', linestyle='none', markersize=2.5, markeredgewidth=0, rasterized=True)
 
-# Load data from 'force_train.out' file
-data = np.loadtxt('force_train.out', skiprows=1)  # Assuming the first row is the header
+# Load data from 'force_train.out' file (skipping any '#'-prefixed comment lines)
+data = np.loadtxt('force_train.out', comments='#', ndmin=2)
+if data.size == 0 or data.shape[1] < 6:
+    print(" Error: 'force_train.out' is empty or has fewer than 6 columns.")
+    sys.exit(1)
 
 # Extract NEP and DFT force components
 nep_forces = data[:, 0:3]  # First three columns: NEP forces (Fx_NEP, Fy_NEP, Fz_NEP)

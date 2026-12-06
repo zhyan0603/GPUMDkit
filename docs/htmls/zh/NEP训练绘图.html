@@ -142,7 +142,7 @@ gpumdkit.sh -plt test         # 替代命令</code></pre><button class="copy-btn
 <h3 id="train_density-plt_train_densitypy">train_density (<code>plt_train_density.py</code>)</h3>
 <p>生成基于密度的 NEP 训练 parity 图（能量、力、应力或 virial）。同时存在两种
 张量输出时优先使用应力。适用于散点图过密的大数据集。</p>
-<p><strong>输入文件：</strong> <code>energy_train.out</code>、<code>force_train.out</code>，以及优先读取的
+<p><strong>输入文件：</strong> <code>loss.out</code>、<code>energy_train.out</code>、<code>force_train.out</code>，以及优先读取的
 <code>stress_train.out</code> 或回退使用的 <code>virial_train.out</code></p>
 <div class="code"><div class="cap"><i></i><i></i><i></i><span>bash</span></div><pre><code>gpumdkit.sh -plt train_density</code></pre><button class="copy-btn" data-copy-pre aria-label="Copy"><svg class="cp"><use href="#i-copy"/></svg><svg class="ok"><use href="#i-check"/></svg></button></div>
 <hr />

@@ -23,7 +23,7 @@ NEP 模型修改器是对
 
 ## 使用要求
 
-- `calorine >= 3.4`
+- `calorine >= 4.0`
 - `nep.txt` 格式的 NEP4 模型
 - 扩展模型、缩减模型或添加元素时，需要匹配的 `nep.restart`
 - 可选的源 `nep.in`，用于保留训练相关设置
@@ -31,7 +31,7 @@ NEP 模型修改器是对
 安装 calorine：
 
 ```bash
-pip install 'calorine>=3.4'
+pip install 'calorine>=4.0'
 ```
 
 ## 使用方法
@@ -98,7 +98,7 @@ gpumdkit.sh -nep_modifier -h
 - 启用 `q_112`、`q_123`、`q_233` 或 `q_134` 描述符项；
 - 添加电荷输出头。
 
-如果当前 calorine 提供 `charge_mode`，用户必须明确选择模式 1 或 2。程序会显示 calorine 记录的 SNES 默认值，并询问是接受默认值，还是手动输入 `sigma_new`、`sigma_factor` 和 `sigma_floor`。
+如果当前 calorine 提供 `charge_mode`，用户必须明确选择模式 1 或 2。restart 的 SNES 搜索宽度由 calorine >= 4.0 初始化，并可按需通过 `set_restart_sigma()` 调整。
 
 已有参数的训练均值 `mu` 会被保留。新参数按照 calorine 的规则保持静默或完成初始化，相应的 SNES 搜索宽度由所选 sigma 设置生成。因此，后续训练可以调整扩展后的架构，同时保留模型已经学到的部分。
 
@@ -147,9 +147,6 @@ Input one or more choices, separated by spaces:
 Input target neuron count (current: 50):
 ------------>>
 60
-Use these SNES initialization defaults? (Y/n)
------------->>
-y
 Apply these changes? (y/N)
 ------------>>
 y

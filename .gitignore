@@ -27,6 +27,7 @@ Thumbs.db
 temp_*.xyz
 
 # additional hygiene patterns
+.agent
 *.tmp
 *.bak
 *~

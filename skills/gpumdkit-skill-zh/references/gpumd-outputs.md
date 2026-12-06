@@ -14,12 +14,12 @@
 
 | 关键字 | 当前参数格式 | 输出 | 行为 |
 |---|---|---|---|
-| `dump_xyz` | `dump_xyz <interval> <filename> [group <grouping_method> <group_id>] [precision <single\|double>] {<property> ...}` | 用户文件名 | 追加 extended XYZ 帧；以 `*` 结尾的文件名每帧写入一个文件；精度默认为 single |
+| `dump_xyz` | `dump_xyz <interval> <filename> [group <grouping_method> <group_id>] [precision <single\|double>] [split <frames_per_file>] {<property> ...}` | 用户文件名 | 追加 extended XYZ 帧；以 `*` 结尾的文件名每帧写入一个文件（不能与 `split` 同用）；`split` *（5.9.1 后 dev 新增）* 生成编号文件并在重启时跳过已有编号文件；精度默认为 single |
 | `dump_netcdf` | `dump_netcdf <interval> <filename> [{<optional_args> ...}]` | 用户指定的 NetCDF 文件 | 需要 NetCDF 包；坐标始终写出；可选参数包括属性、`group`、`precision <single\|double>` 和 `compression none\|deflate [<level>]` |
 | `dump_restart` | `dump_restart <interval>` | `restart.xyz` | 覆盖最新的重启状态；interval 应接近总运行步数（例如只在末尾或少数几次输出） |
 | `dump_beads` | 无参数 | `beads_dump_<k>.xyz` | 仅 PIMD 珠子数据 |
 
-`dump_xyz` 始终包含包装坐标。可选属性目前包括 `mass`、`velocity`、`force`、`potential`、`virial`、`charge`、`bec`、`group_labels` 和 `unwrapped_position`。不使用 `group` 时输出整个系统；使用 `group` 时仅输出选定分组。以 `*` 结尾的文件名每帧生成一个文件。
+除非指定 `unwrapped_position_only` *（5.9.1 后 dev 新增）*，`dump_xyz` 始终包含包装坐标。可选属性包括 `mass`、`velocity`、`force`、`potential`、`virial`、`charge`、`bec`、`group_labels` 和 `unwrapped_position`，以及 5.9.1 后 dev 新增的 `spin`、`mforce` 和 `unwrapped_position_only`（与 `unwrapped_position` 互斥）。不使用 `group` 时输出整个系统；使用 `group` 时仅输出选定分组。以 `*` 结尾的文件名每帧生成一个文件，且不能与 `split` 同用。
 
 ## 旧版 dump 关键字（仅适用于 GPUMD 5.7 之前）
 
@@ -76,6 +76,8 @@ dump_observer <observe|average> <interval_thermo> <interval_exyz> <has_velocity>
 | `hac.out`、`kappa.out`、`shc.out` | 输运计算 | 追加 |
 | `msd.out`、`sdc.out`、`ic.out` | 扩散计算 | 追加 |
 | `rdf.out`、`adf.out`、`angular_rdf.out` | 结构计算 | 追加 |
+| `cmass.out`、`xrd.out`、`sro.out` | `compute_cmass`、`compute_xrd`、`compute_sro` *（5.9.1 后 dev 新增）* | 追加 |
+| `hessian.out` | `compute_hessian` *（5.9.1 后 dev 新增）* | 覆盖 |
 | `mcmd.out` | `mc` | 追加 |
 | `elastic.out`、`cohesive.out`、`D.out`、`omega2.out` | 即时/静态计算 | 查看匹配页面；通常覆盖 |
 | `extrapolation_dump.xyz` | `compute_extrapolation` | 追加 |

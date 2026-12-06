@@ -20,45 +20,25 @@ echo " Example: train.xyz uniform 50 "
 echo " ------------>>"
 read_menu_array sample_choice || return 1
 echo " ---------------------------------------------------"
-python "${GPUMDkit_path}/Scripts/sample_structures/sample_structures.py" "${sample_choice[@]}"
+python "${GPUMDkit_path}/Scripts/sample_structures/sample_structures.py" "${sample_choice[@]}" || return $?
 echo " Code path: ${GPUMDkit_path}/Scripts/sample_structures/sample_structures.py"
 echo " ---------------------------------------------------"
 }
 
-# PyNEP sampling is kept only as a direct command-line compatibility entry.
-function f202_pynep_sample_structures(){
-echo " +-------------------------------------------------+"
-echo " | Function 202 is no longer supported here.       |"
-echo " | PyNEP package is no longer actively maintained. |"
-echo " | Please use 203) NepTrain sampling instead.      |"
-echo " | If you still need PyNEP compatibility, run:     |"
-echo " |                 gpumdkit.sh -pynep              |"
-echo " +-------------------------------------------------+"
-}
-
-# Parallel sample structures by pynep
-function parallel_pynep_sample_structures(){
-# YELLOW="\033[1;33m"; RESET="\033[0m"
-# echo -e "${YELLOW}"
-echo " +-------------------------------------------------+"
-echo " | PyNEP package is no longer actively maintained  |"
-echo " |       Recommend using function 203 instead      |"
-echo " |  Moreover, qNEP model is not supported for now. |"
-echo " +-------------------------------------------------+"
-# echo -e "${RESET}"
+# Extract frames by range from extxyz
+function f202_frame_range(){
 echo " >-------------------------------------------------<"
 echo " | Calling the script in Scripts/sample_structures |"
-echo " | Script: parallel_pynep_select_structs.py        |"
+echo " | Script: frame_range.py                          |"
 echo " | Developer: Zihan YAN (yanzihan@westlake.edu.cn) |"
 echo " >-------------------------------------------------<"
-echo " Input <sample.xyz> <train.xyz> <nep_model> <threads>"
-echo " Example: dump.xyz train.xyz nep.txt 8"
-echo " <threads>: number of CPU threads to use"
+echo " Input <extxyz_file> <start_fraction> <end_fraction>"
+echo " Example: dump.xyz 0.2 0.5"
 echo " ------------>>"
-read_menu_array sample_choice || return 1
+read_menu_array range_choice || return 1
 echo " ---------------------------------------------------"
-python "${GPUMDkit_path}/Scripts/sample_structures/parallel_pynep_select_structs.py" "${sample_choice[@]}"
-echo " Code path: ${GPUMDkit_path}/Scripts/sample_structures/parallel_pynep_select_structs.py"
+python "${GPUMDkit_path}/Scripts/sample_structures/frame_range.py" "${range_choice[@]}" || return 1
+echo " Code path: ${GPUMDkit_path}/Scripts/sample_structures/frame_range.py"
 echo " ---------------------------------------------------"
 }
 
@@ -75,10 +55,12 @@ echo " Example: dump.xyz train.xyz nep.txt 4"
 echo " ------------>>"
 read_menu_array sample_choice || return 1
 echo " ---------------------------------------------------"
-python "${GPUMDkit_path}/Scripts/sample_structures/parallel_neptrain_select_structs.py" "${sample_choice[@]}"
+local sample_status=0
+python "${GPUMDkit_path}/Scripts/sample_structures/parallel_neptrain_select_structs.py" "${sample_choice[@]}" || sample_status=$?
 rm -f dpdispatcher.log
 echo " Code path: ${GPUMDkit_path}/Scripts/sample_structures/parallel_neptrain_select_structs.py"
 echo " ---------------------------------------------------"
+return "$sample_status"
 }
 
 # Perturb structure
@@ -143,8 +125,8 @@ echo " +------------------------------------------------------+"
 echo " |                 SAMPLE STRUCTURE TOOLS               |"
 echo " +------------------------------------------------------+"
 echo " | 201) Sample structures from extxyz                   |"
-echo " | 202) PyNEP sampling [deprecated]                     |"
-echo " | 203) FPS sampling by NepTrain [preferred]            |"
+echo " | 202) Extract frames by range                         |"
+echo " | 203) FPS sampling by NepTrain                        |"
 echo " | 204) Perturb structure                               |"
 echo " | 205) Select max force deviation structs              |"
 echo " | 206) Split training and test sets                    |"
@@ -164,7 +146,7 @@ done
 
 case $num_choice in
     "201") f201_sample_structures ;;
-    "202") f202_pynep_sample_structures ;;
+    "202") f202_frame_range ;;
     "203") f203_neptrain_sample_structures ;;
     "204") f204_perturb_structure ;;
     "205") f205_select_max_force_deviation_structs ;;

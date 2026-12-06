@@ -10,7 +10,7 @@ on:
         description: Conda package version to build
         required: true
         type: string
-        default: '1.5.8'
+        default: '1.6.0'
       os:
         description: Runner platform to build
         required: true

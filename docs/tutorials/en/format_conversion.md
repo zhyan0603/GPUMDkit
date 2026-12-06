@@ -320,7 +320,7 @@ gpumdkit.sh -lmp2exyz model.data Li Y Cl       # data file: one structure
 
 The element symbols must follow the LAMMPS atom type IDs: if type `1` is Li, type `2` is Y, and type `3` is Cl, use `Li Y Cl`. The result is written to `dump.xyz`; nothing is written if no structure could be read. The file type is detected automatically, and compressed files (`.gz`, `.bz2`, `.xz`) also work.
 
-For a data file (`units metal`), the box origin is moved to zero and the atoms are wrapped into the cell, as GPUMD expects. Velocities (converted to Å/fs), masses, and charges are kept when the data file contains them; note that GPUMD uses velocities in `model.xyz` as the initial velocities. A dump with an `element` or `mass` column is not supported; write the dump with type IDs only.
+For a text dump, non-structural columns (such as forces, velocities, charges, or ASE placeholder properties) are stripped so `dump.xyz` keeps only atomic coordinates and cell vectors. For a data file (`units metal`), the box origin is moved to zero and the atoms are wrapped into the cell, as GPUMD expects. Velocities (converted to Å/fs), masses, and charges are kept when the data file contains them; note that GPUMD uses velocities in `model.xyz` as the initial velocities. A dump with an `element` or `mass` column is not supported; write the dump with type IDs only.
 
 Interactive keyword: `lmp2exyz`
 

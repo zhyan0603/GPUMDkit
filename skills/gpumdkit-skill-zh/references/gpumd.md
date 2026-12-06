@@ -74,6 +74,7 @@ frame_dt_fs = dump_interval_steps * time_step_fs
 - HNEMD 需要温度控制；使用 Nose-Hoover 链，不要为此目的使用 Langevin。
 - `compute_hac` 属于 EMD 正式采样阶段；它不是用于先前 `compute ... jp jk` 数据的单步后处理命令。
 - 许多关键字只在当前 `run` 段生效，不会自动延续。除非对应参考条目明确说明，否则应在每个 `run` 段重新给出系综、计算、dump、约束、形变和外场驱动命令。
+- `compute_cmass`、`compute_hessian`、`compute_xrd`、`compute_sro` 以及 `dump_xyz` 的 `split`、`spin`、`mforce`、`unwrapped_position_only` 均为 GPUMD 5.9.1 之后（6.0 之前）的开发版新增功能；生成 `run.in` 前请确认目标 GPUMD 可执行文件支持这些关键字。
 
 ## 来源与版本范围
 
