@@ -17,7 +17,7 @@ Arguments:
 Output:
   train_density.png  (if save is used, or if backend is non-interactive)
 Author:     Zihan YAN (yanzihan@westlake.edu.cn)
-Last-modified: 2026-10-30
+Last-modified: 2026-12-18
 =============================================================================
 """
 
@@ -134,8 +134,18 @@ def calculate_limits(train_data, padding=0.08):
 # Create a subplot with 2 rows and 2 columns 
 fig, axs = plt.subplots(2, 2, figsize=(7.2, 6.1))
 
-# New NEP headers may repeat after every restart. Use their column names
-# to distinguish generation-based NEP (including interval 1) from GNEP.
+# New NEP/WPT headers may repeat after every restart. When a `# columns`
+# header is present, select plotted loss terms by column name so generation-
+# based NEP, epoch-based WPT (which includes L1/L2), and GNEP are all handled.
+HEADER_LOSS_COLUMNS = (
+    (('total', 'loss'), 'Total'),
+    (('L1',), 'L1'),
+    (('L2',), 'L2'),
+    (('rmse_energy_train',), 'Energy'),
+    (('rmse_force_train',), 'Force'),
+    (('rmse_virial_train',), 'Virial'),
+)
+
 loss_columns = []
 restart_rows = set()
 row_count = 0
@@ -151,25 +161,36 @@ with open('loss.out') as loss_file:
         elif fields and not fields[0].startswith('#'):
             row_count += 1
 
-if loss.shape[1] == 6:  # torchnep
+if loss_columns:
+    xlabel = 'Generation' if loss_columns[0] == 'generation' else 'Epoch'
+    plot_cols = []
+    legend_labels = []
+    for candidates, label in HEADER_LOSS_COLUMNS:
+        for name in candidates:
+            if name in loss_columns:
+                idx = loss_columns.index(name)
+                if idx < loss.shape[1]:
+                    plot_cols.append(idx)
+                    legend_labels.append(label)
+                break
+    if not plot_cols:
+        raise ValueError(f"Unsupported loss columns: {' '.join(loss_columns)}")
+elif loss.shape[1] == 6:  # torchnep
     xlabel = 'Epoch'
-    plot_cols = slice(1, 5)
+    plot_cols = [1, 2, 3, 4]
     legend_labels = ['Loss', 'Energy', 'Force', 'Virial']
-elif loss.shape[1] >= 9:  # nep/gnep
-    if loss_columns:
-        is_generation = loss_columns[0] == 'generation'
-    else:
-        # Legacy GNEP reports every epoch; legacy NEP reports every 100
-        # generations. A single NEP row must also be supported.
-        is_generation = not (loss[0, 0] == 1 or (
-            len(loss) > 1 and loss[1, 0] - loss[0, 0] == 1))
+elif loss.shape[1] >= 9:  # legacy nep/gnep without header
+    # Legacy GNEP reports every epoch; legacy NEP reports every 100
+    # generations. A single NEP row must also be supported.
+    is_generation = not (loss[0, 0] == 1 or (
+        len(loss) > 1 and loss[1, 0] - loss[0, 0] == 1))
     if is_generation:
         xlabel = 'Generation'
-        plot_cols = slice(1, 7)
+        plot_cols = [1, 2, 3, 4, 5, 6]
         legend_labels = ['Total', 'L1', 'L2', 'Energy', 'Force', 'Virial']
     else:
         xlabel = 'Epoch'
-        plot_cols = slice(1, 5)
+        plot_cols = [1, 2, 3, 4]
         legend_labels = ['Total', 'Energy', 'Force', 'Virial']
 else:
     raise ValueError(f"Unsupported loss format with {loss.shape[1]} columns")
@@ -185,8 +206,8 @@ for row in restart_rows:
 restart_offsets = np.where(restarts, steps[:-1], 0)
 steps[1:] += np.cumsum(restart_offsets)
 
-for i, label in enumerate(legend_labels):
-    axs[0, 0].loglog(steps, loss[:, plot_cols][:, i], '-', linewidth=1.4, color=COLORS[i % len(COLORS)], label=label)
+for i, (col, label) in enumerate(zip(plot_cols, legend_labels)):
+    axs[0, 0].loglog(steps, loss[:, col], '-', linewidth=1.4, color=COLORS[i % len(COLORS)], label=label)
 axs[0, 0].set_xlabel(xlabel)
 axs[0, 0].set_ylabel('Loss functions')
 axs[0, 0].margins(x=0.02)

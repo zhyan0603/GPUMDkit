@@ -1,5 +1,19 @@
 [
     {
+        "title": "Large-scale frictional dynamics via neuroevolution potentials: Modulating interfacial torque and commensurate lock-in in MoS2 through boundary constraints",
+        "authors": "Yuanjin Qian, Shiyang Sun",
+        "journal": "Tribology International 2027, 228, 113122",
+        "year": "2027",
+        "link": "https://doi.org/10.1016/j.triboint.2026.113122"
+    },
+    {
+        "title": "Elastic-mismatch-controlled sensitivity of interfacial thermal conductance to compression",
+        "authors": "Weiyan Chen, Xiaotong Yu, Zheyu Tao, Kai Chen, Haozhe Zhang, Zhiyu Wang, Guoqing Xin, Rong Chen, Baoxing Xu, Yuan Gao",
+        "journal": "npj Comput. Mater. 2026",
+        "year": "2026",
+        "link": "https://doi.org/10.1038/s41524-026-02410-5"
+    },
+    {
         "title": "Distilling an atomistic foundation model is all you need for large-scale molecular dynamics of semiconductor interfaces",
         "authors": "Feiyu Zhou, Wei Qiu, Fei Shuang, Yilun Liu, Shengying Yue, Penghua Ying",
         "journal": "arXiv:2611.14948",
