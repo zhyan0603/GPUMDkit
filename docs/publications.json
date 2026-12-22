@@ -7,6 +7,20 @@
         "link": "https://doi.org/10.1016/j.triboint.2026.113122"
     },
     {
+        "title": "Multi-carrier thermal transport in UO2 at extreme temperatures: Origin of the anomalous thermal conductivity upturn",
+        "authors": "Fengnian Zhuang, Gaosheng Yan, Hong Chen, Yi Zhang, Wenshan Yu, Minglong Xu, Shengping Shen",
+        "journal": "Int. J. Heat Mass Transf. 2027, 273, 129815",
+        "year": "2027",
+        "link": "https://doi.org/10.1016/j.ijheatmasstransfer.2026.129815"
+    },
+    {
+        "title": "Investigating thermal transport across oxide layers at hybrid bonding metal interfaces via machine learning potentials",
+        "authors": "Yang Xi, Zhiqiang Tian, Qing Peng, Zhaochang Peng, Zhipeng Niu, Fang Dong, Sheng Liu",
+        "journal": "npj Comput. Mater. 2026",
+        "year": "2026",
+        "link": "https://doi.org/10.1038/s41524-026-02403-4"
+    },
+    {
         "title": "Elastic-mismatch-controlled sensitivity of interfacial thermal conductance to compression",
         "authors": "Weiyan Chen, Xiaotong Yu, Zheyu Tao, Kai Chen, Haozhe Zhang, Zhiyu Wang, Guoqing Xin, Rong Chen, Baoxing Xu, Yuan Gao",
         "journal": "npj Comput. Mater. 2026",
@@ -21,18 +35,25 @@
         "link": "https://arxiv.org/abs/2611.14948"
     },
     {
+        "title": "Neuroevolution potentials uncover concentration-dependent Li+ transport mechanisms in PEO–LiTFSI electrolytes",
+        "authors": "Xin Pu, Jiaqi Xu, Pengfei Hou, Zhen Li, Han Dong, Zifeng Liu, Xiaokong Liu, Youliang Zhu",
+        "journal": "Chem. Sci. 2026",
+        "year": "2026",
+        "link": "https://doi.org/10.1039/d6sc07805b"
+    },
+    {
+        "title": "NEPHONON: An efficient phonon calculator based on neuroevolution potentials",
+        "authors": "Peng-Fei Liu, Jianbo Zhu, Xi Chen, Jingyu Li, Yongsheng Zhang, Junrong Zhang",
+        "journal": "Comput. Phys. Commun. 2026, 328, 110344",
+        "year": "2026",
+        "link": "https://doi.org/10.1016/j.cpc.2026.110344"
+    },
+    {
         "title": "A bulk-surface-coupled neuroevolution potential reveals dynamic low coordinated Pd sites and interfacial water structuring on Pd/GaN",
         "authors": "Liang Qiu, Ying Li, Zhaosong Wu, Yilin Dong, Baowen Zhou",
         "journal": "Nanoscale 2026, 18, 23130–23138",
         "year": "2026",
         "link": "https://doi.org/10.1039/d6nr02319c"
-    },
-    {
-        "title": "Multi-carrier thermal transport in UO2 at extreme temperatures: Origin of the anomalous thermal conductivity upturn",
-        "authors": "Fengnian Zhuang, Gaosheng Yan, Hong Chen, Yi Zhang, Wenshan Yu, Minglong Xu, Shengping Shen",
-        "journal": "Int. J. Heat Mass Transf. 2026, 273, 129815",
-        "year": "2026",
-        "link": "https://doi.org/10.1016/j.ijheatmasstransfer.2026.129815"
     },
     {
         "title": "A Transferable Machine-Learned Potential Enabling Large-Scale Copper-Carbon Simulations from Equilibrium to Extreme Conditions",
@@ -44,9 +65,23 @@
     {
         "title": "Machine learning and first-principles calculations for electronic and transport properties in p-type Cd-doped two-dimensional Ga2O3",
         "authors": "H Zeng, W Tang, C Ma, Xi Fu, Y R Xue and M Wu",
-        "journal": "J. Phys. D: Appl. Phys. 2026",
+        "journal": "J. Phys. D: Appl. Phys. 2026, 59, 425105",
         "year": "2026",
         "link": "https://doi.org/10.1088/1361-6463/aeb30e"
+    },
+    {
+        "title": "Isoviscous silicate melts indicate a scale-dependent transition of YSZ degradation from chemical corrosion to capillary infiltration",
+        "authors": "Zhe Wang, Qilin Guo, Hairong Mao, Donald B. Dingwell, Wenjia Song",
+        "journal": "SSRN:7428723",
+        "year": "2026",
+        "link": "https://doi.org/10.2139/ssrn.7428723"
+    },
+    {
+        "title": "Separation of the Dual Mechanisms Governing the Thermal Conductivity of GaAs and GaN Isotopes",
+        "authors": "Jinrong Huo, Xiaojian Sun, Juan Ren, Haixia Cheng, Chaozheng He, Chunlin Ji",
+        "journal": "SSRN:7416947",
+        "year": "2026",
+        "link": "https://doi.org/10.2139/ssrn.7416947"
     },
     {
         "title": "Computational Discovery of Novel Sulfide Lithium Superionic Conductors via a Structural-Feature-Constrained Generative Model",
@@ -58,7 +93,7 @@
     {
         "title": "Machine Learning Potential for Ga–In Alloy Melting",
         "authors": "Chen Hua, Jing Liu",
-        "journal": "MEG Adv. 2026, e70091",
+        "journal": "MGE Adv. 2026, 4, e70091",
         "year": "2026",
         "link": "https://doi.org/10.1002/mgea.70091"
     },
@@ -72,16 +107,16 @@
     {
         "title": "Unveiling Mechanisms of SEI Formation and Sodium Loss in Sodium Batteries via Interface Reactor Sampling",
         "authors": "Zhoulin Liu, Ziliang Wang, Zherui Chen, Jianchun Sha, Fengzijun Pan, Pingyang Zhang, Yinghe Zhang",
-        "journal": "Adv. Sci. 2026, e76808",
+        "journal": "Adv. Sci. 2026, 13, e76808",
         "year": "2026",
         "link": "https://doi.org/10.1002/advs.76808"
     },
     {
-        "title": "The FAST Framework: Developing a Data-Efficient Machine Learning Potential to Decode Superionic Transition-Induced Thermophysical and Kinetic Anomalies in UO2 under Extreme Conditions",
+        "title": "The FAST framework: developing a data-efficient machine learning potential to decode superionic transition-induced thermophysical and kinetic anomalies in UO2 under extreme conditions",
         "authors": "Fengnian Zhuang, Gaosheng Yan, Hong Chen, Yi Zhang, Wenshan Yu, Minglong Xu, Shengping Shen",
-        "journal": "arXiv:2606.21796",
+        "journal": "J. Nucl. Mater. 2026, 634, 157156",
         "year": "2026",
-        "link": "https://doi.org/10.48550/arXiv.2606.21796"
+        "link": "https://doi.org/10.1016/j.jnucmat.2026.157156"
     },
     {
         "title": "Unraveling the early-stage hydration mechanism of tricalcium silicate via machine learning potentials",
@@ -112,23 +147,23 @@
         "link": "https://doi.org/10.1016/j.commatsci.2026.114726"
     },
     {
-        "title": "A Perspective on Training Machine Learning Force Fields for Solid-State Electrolyte Materials",
+        "title": "A perspective on training machine learning force fields for solid-state electrolyte materials",
         "authors": "Zihan Yan, Shengjie Tang, Yizhou Zhu",
-        "journal": "arXiv:2603.07425",
+        "journal": "npj Energy Mater. 2026, 1, 14",
         "year": "2026",
-        "link": "https://doi.org/10.48550/arXiv.2603.07425"
+        "link": "https://doi.org/10.1038/s44456-026-00014-4"
     },
     {
         "title": "Improving robustness and training efficiency of machine-learned potentials by incorporating short-range empirical potential",
         "authors": "Zihan Yan, Zheyong Fan, Yizhou Zhu",
-        "journal": "J. Chem. Inf. Model. 2026, 66, 1406",
+        "journal": "J. Chem. Inf. Model. 2026, 66, 1406–1413",
         "year": "2026",
         "link": "https://doi.org/10.1021/acs.jcim.5c02335"
     },
     {
         "title": "GPUMD 4.0: A high-performance molecular dynamics package for versatile materials simulations with machine-learned potentials",
         "authors": "Ke Xu, Hekai Bu, Shuning Pan, Eric Lindgren, Yongchao Wu, Yong Wang, Jiahui Liu, Keke Song, Bin Xu, Yifan Li, Tobias Hainer, Lucas Svensson, Julia Wiktor, Rui Zhao, Hongfu Huang, Cheng Qian, Shuo Zhang, Zezhu Zeng, Bohan Zhang, Benrui Tang, Yang Xiao, Zihan Yan, Jiuyang Shi, Zhixin Liang, Junjie Wang, Ting Liang, Shuo Cao, Yanzhou Wang, Penghua Ying, Nan Xu, Chengbing Chen, Yuwen Zhang, Zherui Chen, Xin Wu, Wenwu Jiang, Esme Berger, Yanlong Li, Shunda Chen, Alexander J. Gabourie, Haikuan Dong, Shiyun Xiong, Ning Wei, Yue Chen, Jianbin Xu, Feng Ding, Zhimei Sun, Tapio Ala-Nissila, Ari Harju, Jincheng Zheng, Pengfei Guan, Paul Erhart, Jian Sun, Wengen Ouyang, Yanjing Su, Zheyong Fan",
-        "journal": "MEG Adv. 2025, 3, e70028",
+        "journal": "MGE Adv. 2025, 3, e70028",
         "year": "2025",
         "link": "https://doi.org/10.1002/mgea.70028"
     },
