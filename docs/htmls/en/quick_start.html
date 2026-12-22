@@ -128,6 +128,7 @@ gpumdkit.sh -doctor</code></pre><button class="copy-btn" data-copy-pre aria-labe
    [MISS] NepTrain         NepTrain structure sampling
    [OK]   seaborn          0.13.2</code></pre><button class="copy-btn" data-copy-pre aria-label="Copy"><svg class="cp"><use href="#i-copy"/></svg><svg class="ok"><use href="#i-check"/></svg></button></div>
 <p><code>[MISS]</code> under <strong>Optional packages</strong> only means that the functions listed next to the name are unavailable until you install the package. A <code>[MISS]</code> under <strong>Common packages</strong> should be fixed first.</p>
+<p>If calorine is older than 4.0 or its version is unknown, <code>-doctor</code> shows <code>[WARN]</code>. To use <code>-nep_modifier</code>, run <code>python -m pip install "calorine&gt;=4.0"</code>.</p>
 <h2 id="hello-world-example">First practice: convert a POSCAR</h2>
 <p>Run this in a new directory so no existing files are overwritten:</p>
 <div class="code"><div class="cap"><i></i><i></i><i></i><span>bash</span></div><pre><code>mkdir gpumdkit-first-check &amp;&amp; cd gpumdkit-first-check

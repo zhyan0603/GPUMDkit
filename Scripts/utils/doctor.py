@@ -16,7 +16,7 @@ Arguments:
 Output:
   Terminal environment report. No files are created or modified.
 Author:     Zihan YAN (yanzihan@westlake.edu.cn)
-Last-modified: 2026-07-11
+Last-modified: 2026-12-22
 =============================================================================
 """
 
@@ -71,6 +71,11 @@ def print_package(name, module, distribution, note=""):
     available, version = package_status(module, distribution)
     status = "[OK]" if available else "[MISS]"
     detail = version or note
+    if available and module == "calorine":
+        major = version.partition(".")[0]
+        if not major.isdecimal() or int(major) < 4:
+            status = "[WARN]"
+            detail = f"{version or 'version unknown'}  (-nep_modifier requires calorine >= 4.0)"
     print(f"   {status:<6} {name:<16} {detail}")
 
 

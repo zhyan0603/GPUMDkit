@@ -11,6 +11,10 @@ The `train`, `prediction`, `train_density`, and `parity_density` plots also
 print a terminal table containing R^2, MAE, and RMSE for energy, force, and
 stress. If no valid stress rows are available, the stress entries are `N/A`.
 
+`-plt train` and `-plt train_density` read the `# columns` header in `loss.out` to identify NEP, GNEP and WPT loss terms. Both plots use the recorded generation or epoch, preserve custom output intervals and continue the count across restarts. Legacy files without headers remain supported.
+
+For WPT, the plots show separate curves for `L1` and `L2` when present. Keep the same column order across runs when combining logs.
+
 ### train (`plt_train.py`)
 
 Visualizes NEP training progress including loss curves, RMSE evolution, and parity plots comparing DFT vs NEP predictions for energy, forces, and stresses.

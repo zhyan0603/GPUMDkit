@@ -132,7 +132,7 @@ There are two options, <u>*interactive mode*</u> and <u>*command-line mode*</u>
                 | |_| |  __/| |_| | |  | | |_| |   <| | |_
                  \____|_|    \___/|_|  |_|____/|_|\_\_|\__|
 
-                 GPUMDkit Version 1.6.0 (2026-11-17)
+                 GPUMDkit Version 1.6.0 (2026-12-22)
            Core Developer: Zihan YAN (yanzihan@westlake.edu.cn)
         Main Contributors: Denan LI, Xin WU, Zhoulin LIU & Chen HUA
 
@@ -162,7 +162,7 @@ the help information:
 
 ```
  +-------------------------------------------------------------------------------------------------------+
- |                          GPUMDkit 1.6.0 (2026-11-17)       Command Help                               |
+ |                          GPUMDkit 1.6.0 (2026-12-22)       Command Help                               |
  +-------------------------------------------------------------------------------------------------------+
  |                                          MAIN FUNCTIONS                                               |
  +-------------------------------------------------------------------------------------------------------+
@@ -209,7 +209,7 @@ the help information:
 
 ```
  +-----------------------------------------------------------------------------------------------+
- |                     GPUMDkit 1.6.0 (2026-11-17)       PLOT & VISUALIZATION TOOLS              |
+ |                     GPUMDkit 1.6.0 (2026-12-22)       PLOT & VISUALIZATION TOOLS              |
  +-----------------------------------------------------------------------------------------------+
  |  Usage: gpumdkit.sh -plt <type>                        List: gpumdkit.sh -plt -h              |
  +-----------------------------------------------------------------------------------------------+
@@ -275,7 +275,7 @@ gpumdkit.sh -plt train
     <img src="./docs/Gallery/train.png" alt="Training loss and parity plots" width="75%" />
 </div>
 
-`-plt train` and `-plt train_density` use the actual generations in `loss.out`, support custom output intervals and repeated comment headers, and accumulate generations across restarted training runs. Legacy files without headers remain supported.
+`-plt train` and `-plt train_density` read the `# columns` header in `loss.out` to identify NEP, GNEP and WPT loss terms. Both plots use the recorded generation or epoch, preserve custom output intervals and continue the count across restarts. Legacy files without headers remain supported.
 
 ##### Example 5: Plot prediction-mode parity results
 

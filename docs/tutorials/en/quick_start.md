@@ -61,6 +61,8 @@ gpumdkit.sh -doctor
 
 `[MISS]` under **Optional packages** only means that the functions listed next to the name are unavailable until you install the package. A `[MISS]` under **Common packages** should be fixed first.
 
+If calorine is older than 4.0 or its version is unknown, `-doctor` shows `[WARN]`. To use `-nep_modifier`, run `python -m pip install "calorine>=4.0"`.
+
 ## First practice: convert a POSCAR {#hello-world-example}
 
 Run this in a new directory so no existing files are overwritten:

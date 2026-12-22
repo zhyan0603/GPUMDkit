@@ -130,7 +130,7 @@ wget https://github.com/zhyan0603/GPUMDkit/archive/refs/heads/main.zip
                 | |_| |  __/| |_| | |  | | |_| |   <| | |_
                  \____|_|    \___/|_|  |_|____/|_|\_\_|\__|
 
-                 GPUMDkit Version 1.6.0 (2026-11-17)
+                 GPUMDkit Version 1.6.0 (2026-12-22)
            Core Developer: Zihan YAN (yanzihan@westlake.edu.cn)
         Main Contributors: Denan LI, Xin WU, Zhoulin LIU & Chen HUA
 
@@ -160,7 +160,7 @@ gpumdkit.sh -h
 
 ```
  +-------------------------------------------------------------------------------------------------------+
- |                          GPUMDkit 1.6.0 (2026-11-17)       Command Help                               |
+ |                          GPUMDkit 1.6.0 (2026-12-22)       Command Help                               |
  +-------------------------------------------------------------------------------------------------------+
  |                                          MAIN FUNCTIONS                                               |
  +-------------------------------------------------------------------------------------------------------+
@@ -207,7 +207,7 @@ gpumdkit.sh -plt -h
 
 ```
  +-----------------------------------------------------------------------------------------------+
- |                     GPUMDkit 1.6.0 (2026-11-17)       PLOT & VISUALIZATION TOOLS              |
+ |                     GPUMDkit 1.6.0 (2026-12-22)       PLOT & VISUALIZATION TOOLS              |
  +-----------------------------------------------------------------------------------------------+
  |  Usage: gpumdkit.sh -plt <type>                        List: gpumdkit.sh -plt -h              |
  +-----------------------------------------------------------------------------------------------+
@@ -273,7 +273,7 @@ gpumdkit.sh -plt train
     <img src="./Gallery/train.png" alt="Training loss and parity plots" width="75%" />
 </div>
 
-`-plt train` 和 `-plt train_density` 使用 `loss.out` 中的实际代数，支持自定义输出间隔及重复的注释表头，并在重启训练时累计衔接代数。旧版无表头文件仍可使用。
+`-plt train` 和 `-plt train_density` 会按 `loss.out` 的 `# columns` 表头识别 NEP、GNEP 和 WPT 的损失项。横轴采用实际记录的 generation 或 epoch，保留自定义输出间隔，并在训练重启后接续计数。旧版无表头文件仍可使用。
 
 ##### 示例 5：绘制 prediction 模式的 parity 结果
 

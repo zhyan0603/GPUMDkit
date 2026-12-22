@@ -119,7 +119,7 @@ then you will see:
        | |_| |  __/| |_| | |  | | |_| |   <| | |_
         \____|_|    \___/|_|  |_|____/|_|\_\_|\__|
 
-        GPUMDkit Version 1.5.8 (2026-09-23)
+        GPUMDkit Version 1.6.0 (2026-12-22)
   Core Developer: Zihan YAN (yanzihan@westlake.edu.cn)
  Main Contributors: Denan LI, Xin WU, Zhoulin LIU & Chen HUA
 

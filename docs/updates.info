@@ -1,16 +1,16 @@
 # === User Configuration Section: Only modify these variables ===
 VERSION="1.6.0"
-RELEASE_DATE="2026-11-19"
+RELEASE_DATE="2026-12-22"
 HOME_PAGE="https://gpumdkit.cn"
 CONTACT="yanzihan@westlake.edu.cn"
 
 # New features (one per line, in an array; keep at most the five newest entries)
 NEW_FEATURES=(
+    "warn in -doctor when calorine is older than 4.0 or its version cannot be verified for -nep_modifier"
     "support WPT loss.out header column mapping in -plt train and -plt train_density"
     "replace interactive menu 202 with frame range extraction (frame_range.py), upgrade -nep_modifier to calorine >= 4.0, and remove deprecated PyNEP and -re_atoms entries"
     "complete file and directory names with Tab for every argument, add wpe to menu 701 and -time completion, and list the calculator types after an unknown -calc type"
     "add ABACUS SCF batch pretreatment from extxyz (menu 301 -> 3), writing STRU files from one basis directory with a unique .upf and .orb per element"
-    "convert legacy xyz.in to model.xyz automatically for EMD, NEMD, and HNEMD post-processing"
 )
 
 # Bug fixes (one per line, in an array; keep at most the five newest entries)

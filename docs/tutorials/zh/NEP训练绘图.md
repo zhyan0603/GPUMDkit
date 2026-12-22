@@ -11,6 +11,10 @@
 输出能量、力和应力的 R^2、MAE 与 RMSE 表格。若没有有效的应力数据，
 应力项显示为 `N/A`。
 
+`-plt train` 和 `-plt train_density` 会按 `loss.out` 的 `# columns` 表头识别 NEP、GNEP 和 WPT 的损失项。横轴采用实际记录的 generation 或 epoch，保留自定义输出间隔，并在训练重启后接续计数。旧版无表头文件仍可使用。
+
+对于 WPT，表头中的 `L1` 和 `L2` 会单独绘制。拼接多次训练的记录时，请保持各段的列顺序一致。
+
 ### train (`plt_train.py`)
 
 可视化 NEP 训练过程，包括 loss 曲线、RMSE 演化，以及能量/力/应力的 DFT vs NEP parity 图。
