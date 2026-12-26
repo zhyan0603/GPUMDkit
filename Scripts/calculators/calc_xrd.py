@@ -20,7 +20,8 @@ Interactive inputs:
 Output:
   <output>   Histogrammed XRD data with intensity and normalized intensity.
 Author:     Zihan YAN (yanzihan@westlake.edu.cn)
-Last-modified: 2026-07-31
+Modified by: Mikhail Nezhinsky, XRD scattering factor corrections
+Last-modified: 2026-12-26
 =============================================================================
 """
 
@@ -42,7 +43,7 @@ import numpy as np
 PI = math.pi
 MAX_PACKED_PHASE_BYTES = 128 * 1024**2
 
-# Atomic scattering factors copied from LAMMPS src/DIFFRACTION/compute_xrd_consts.h.
+# Atomic scattering factors adapted from LAMMPS src/DIFFRACTION/compute_xrd_consts.h.
 # The table is embedded so this script does not depend on a LAMMPS installation.
 ASF_LABELS = (
     "H", "He1-", "He", "Li", "Li1+", "Be", "Be2+", "B",
@@ -73,6 +74,13 @@ ASF_LABELS = (
     "Np4+", "Np6+", "Pu", "Pu3+", "Pu4+", "Pu6+", "Am", "Cm",
     "Bk", "Cf",
 )
+# Rows follow ASF_LABELS. Columns are a1, b1, a2, b2, a3, b3, a4, b4, c.
+# Mikhail Nezhinsky corrected the rows for Li, Li1+, O1-, Sr2+,
+# Y3+, Ru, Ru4+, Tm, Tl3+ and Bi5+.
+# The corrected coefficients match DABAX f0_InterTables.dat and the IUCr Core CIF dictionary.
+# When syncing with LAMMPS, preserve Ru4+ b3 = 0.036495 and Bi5+ b2 = 0.039042.
+# https://www.iucr.org/__data/iucr/cifdic_html/3/CORE_DIC/Iatom_type_scat.Cromer_Mann_b3.html
+# https://www.iucr.org/__data/iucr/cifdic_html/3/CORE_DIC/Iatom_type_scat.Cromer_Mann_b2.html
 ASF_COEFFS = np.array((
     (0.489918, 20.6593, 0.262003, 7.74039, 0.196767, 49.5519, 0.049879, 2.20159, 0.001305),
     (0.897661, 53.1368, 0.565616, 15.187, 0.415815, 186.576, 0.116973, 3.56709, 0.002389),
