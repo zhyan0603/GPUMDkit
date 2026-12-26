@@ -15,11 +15,11 @@ NEW_FEATURES=(
 
 # Bug fixes (one per line, in an array; keep at most the five newest entries)
 BUG_FIXES=(
+    "correct the XRD scattering factors of Li, Li1+, O1-, Sr2+, Y3+, Ru, Ru4+, Tm, Tl3+ and Bi5+ in calculator 413"
     "fix active-learning prediction mode overwrite, singular force cleanup, force_errors first-row skip, Web console plt_sigma prompt and stdin handling, zero-frame checks in out2exyz/frame_range/prediction_dpa, fixed-group minimization convergence/fmax reporting, directional Arrhenius per-axis fitting, and Arial font priority"
     "fix Co/Co3+ XRD scattering factor lookup, density-plot R^2 argument order, NepTrain FPS duplicate selection, DPA prediction stress sign and virial sentinel RMSE filtering, extxyz-only validation and NEP species ordering in fixed-group minimization, placeholder calculator stripping in LAMMPS dump conversion, and -nep_modifier export of architecture and charge-flip settings, and propagate sampling failures from menus 201 and 203"
     "read force and forces extxyz fields in range analysis and value filtering, and convert ABACUS SCF and MD with Python in menu 104, preserving the Cartesian axes, skipping explicitly unconverged SCF runs, and reading force tables with or without a column header"
     "use unwrapped_position for -calc msd when present and otherwise always apply minimum-image unwrapping along periodic axes, and respect periodic axes in distance tools"
-    "keep batch MD outputs isolated, reject ambiguous inputs, protect POSCAR files, and convert rotated or left-handed cells consistently for LAMMPS"
 )
 
 # === Formatted Output Logic ===
